@@ -87,9 +87,24 @@ class StoreService {
         final price = p.displayPrice.trim();
         if (price.isNotEmpty) products[p.id] = price;
       }
+      // One line in the device log, so a store setup problem can be seen in
+      // a release build: which products came back, and with what price.
+      debugPrint('store products: ${[for (final p in [...oneTime, ...subs]) '${p.id}=${p.displayPrice}${_status(p)}'].join(', ')}');
     } catch (e) {
       debugPrint('products unavailable (expected until store setup): $e');
     }
+  }
+
+  /// Why Google Play could not serve a product ("not-found" before a new
+  /// product reaches devices, "no-offers-available" when the account may not
+  /// buy it), or nothing when it came back fine or on iOS.
+  static String _status(Object p) {
+    final status = switch (p) {
+      ProductAndroid(:final productStatusAndroid) => productStatusAndroid,
+      ProductSubscriptionAndroid(:final productStatusAndroid) => productStatusAndroid,
+      _ => null,
+    };
+    return status == null || status == ProductStatusAndroid.Ok ? '' : ' (${status.value})';
   }
 
   /// Starts a purchase. The result arrives on [purchases]. Returns false if

@@ -68,6 +68,8 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
     final premium = ref.read(entitlementsProvider).premium;
     return showModalBottomSheet<bool>(
       context: context,
+      // Above the tab bar too, so the player cannot switch tabs while it is open.
+      useRootNavigator: true,
       backgroundColor: p.surface,
       shape: const RoundedRectangleBorder(),
       builder: (context) => Column(

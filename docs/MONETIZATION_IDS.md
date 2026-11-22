@@ -57,7 +57,18 @@ These go in two places:
   `PRODUCT_IOS_REMOVE_ADS`, `PRODUCT_IOS_PREMIUM_MONTHLY`, `PRODUCT_IOS_PREMIUM_YEARLY` (defaults match)
 
 For subscriptions on Google Play, also note the **base plan id** for each plan (for example
-`monthly`, `yearly`): `______________` / `______________`
+`monthly`, `yearly`): `monthly` / `yearly`
+
+**Google Play status (created 2026-11-22, all active, 174-175 countries, US base prices):**
+- One-time products `remove_ads`, the six `theme_*` and `theme_bundle`, each with one purchase option
+  `buy` (type Buy, "Backwards compatible", which the billing plugin needs).
+- Subscriptions `premium_monthly` (base plan `monthly`, $2.99, 7-day grace period) and
+  `premium_yearly` (base plan `yearly`, $14.99, 14-day grace period). Each base plan is "Backwards
+  compatible" and has one offer `free-trial`: 7 days free, new customer acquisition, eligibility
+  "never had any subscription" in this app (so switching plans never gives a second trial).
+- License testers (Play Console > Manage account > License testing, list "Personal"):
+  `kdsgmt.it@gmail.com`, `prantadutta1997@gmail.com`, `realjohndoe276@gmail.com` and one more.
+  Their purchases are free test purchases.
 
 ### Themes (one-time, non-consumable)
 

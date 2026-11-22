@@ -18,7 +18,16 @@ use. If any id is changed in Play Console, it must be changed in both places too
 
 ## 2. Products to create
 
+**Done on 2026-11-22**: every product and subscription below is created and active (details in
+`MONETIZATION_IDS.md`, "Google Play status"). Keep this section for reference and for new themes.
+
 Play Console > Gridwell > **Monetize with Play > Products**.
+
+Play requires a product description of **at least 50 characters**; the descriptions below are the
+ones in Play. Use the purchase option id `buy` (type Buy) and set prices with Set prices > Bulk edit
+pricing > select all > USD. New products can take a while before their prices reach devices: the
+app hides a product until the store returns a price for it, and logs `store products: id=price, ...`
+at startup so this is visible in a release build's log.
 
 ### One-time products (Monetize > Products > **One-time products** > Create)
 
@@ -27,14 +36,14 @@ Each one: product id exactly as below, name, description, a **Buy** purchase opt
 
 | Product id | Name | Description | Price |
 |---|---|---|---|
-| `remove_ads` | Remove Ads | No ads between puzzles. Yours to keep. | $1.99 |
+| `remove_ads` | Remove Ads | Turns off the ads between puzzles for good. Every puzzle stays the same. Yours to keep. | $1.99 |
 | `theme_midnight` | Midnight theme | Deep navy and aqua for the board, clues and pictures. Yours to keep. | $0.99 |
 | `theme_blossom` | Blossom theme | Soft pink and plum for the board, clues and pictures. Yours to keep. | $0.99 |
 | `theme_ink` | Ink theme | True black, white and yellow for the board, clues and pictures. Yours to keep. | $0.99 |
 | `theme_sky` | Sky theme | Pale sky and bright blue for the board, clues and pictures. Yours to keep. | $0.99 |
 | `theme_ember` | Ember theme | Warm charcoal and orange for the board, clues and pictures. Yours to keep. | $0.99 |
 | `theme_violet` | Violet theme | Deep violet and lavender for the board, clues and pictures. Yours to keep. | $0.99 |
-| `theme_bundle` | All themes | Every Gridwell theme, including future ones. Yours to keep. | $2.99 |
+| `theme_bundle` | All themes | Every Gridwell theme, including future ones, for the board, clues and pictures. Yours to keep. | $2.99 |
 
 Notes:
 - All of these are **non-consumable** (bought once, kept). The app finishes them with
