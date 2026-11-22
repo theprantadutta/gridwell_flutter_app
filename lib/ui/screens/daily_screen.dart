@@ -45,7 +45,8 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
     if (puzzle == null) return;
     if (day.state == DayState.missed) {
       final ok = await _confirmUnlock(day);
-      if (ok != true) return;
+      // The player may have left the Daily tab while the sheet was open.
+      if (ok != true || !mounted) return;
       final result = await ref.read(dailyActionsProvider).unlockMissed(day);
       if (!mounted) return;
       final message = switch (result) {

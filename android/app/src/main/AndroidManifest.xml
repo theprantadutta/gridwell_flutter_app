@@ -50,6 +50,12 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
+        <!-- Analytics: the app logs a screen_view per route itself (telemetry.dart).
+             Automatic reporting only ever sees the one Flutter activity, so it
+             would add "MainActivity" screen views that mean nothing. -->
+        <meta-data
+            android:name="google_analytics_automatic_screen_reporting_enabled"
+            android:value="false" />
         <!-- AdMob app id (ADMOB_IDS_TEMPLATE.txt). Ad units in debug builds are still
              Google's test units, so development never serves real ads. -->
         <meta-data

@@ -101,7 +101,13 @@ Future<void> main() async {
   unawaited(store.initialize());
   final ads = GoogleAdService(
     onUnavailableGrant: (placement) =>
-        analytics.log('ad_unavailable_grant', {'placement': placement.name}),
+        analytics.log('ad_unavailable_grant', {'placement': placement.analyticsName}),
+    // The rewarded videos for hints and missed dailies; the between-puzzle
+    // ads log these events where they are played (InterstitialPolicy).
+    onRewardedShown: (placement, earned) {
+      analytics.log(AnalyticsEvents.adShown, {'placement': placement.analyticsName});
+      if (earned) analytics.log(AnalyticsEvents.adCompleted, {'placement': placement.analyticsName});
+    },
   );
   unawaited(ads.initialize());
   runApp(

@@ -1,5 +1,18 @@
 /// Where an ad is shown, for frequency rules and analytics.
-enum AdPlacement { hint, revealLine, missedDaily, afterCompletion }
+enum AdPlacement {
+  hint,
+  revealLine,
+  missedDaily,
+  afterCompletion;
+
+  /// The `placement` value in analytics events, snake_case like the rest.
+  String get analyticsName => switch (this) {
+        hint => 'hint',
+        revealLine => 'reveal_line',
+        missedDaily => 'missed_daily',
+        afterCompletion => 'after_completion',
+      };
+}
 
 /// What happened with a rewarded interstitial.
 enum RewardedInterstitialOutcome { earned, notEarned, unavailable }

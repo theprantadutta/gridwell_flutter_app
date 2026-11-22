@@ -18,9 +18,14 @@ import '../crash/crash_reporter.dart';
 /// reward is granted anyway: the game must stay fully playable without a
 /// connection. [onUnavailableGrant] reports how often that happens.
 class GoogleAdService implements AdService {
-  GoogleAdService({this.onUnavailableGrant});
+  GoogleAdService({this.onUnavailableGrant, this.onRewardedShown});
 
   final void Function(AdPlacement)? onUnavailableGrant;
+
+  /// A rewarded video (hint, missed daily) played and was closed; [earned]
+  /// says whether it was watched to the reward. Not called when no ad could
+  /// play (that is [onUnavailableGrant]).
+  final void Function(AdPlacement placement, bool earned)? onRewardedShown;
 
   RewardedAd? _rewarded;
   RewardedInterstitialAd? _rewardedInterstitial;
@@ -203,6 +208,7 @@ class GoogleAdService implements AdService {
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (a) {
         a.dispose();
+        onRewardedShown?.call(placement, earned);
         if (!done.isCompleted) done.complete(earned);
         _loadRewarded();
       },
