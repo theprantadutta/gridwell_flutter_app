@@ -13,7 +13,9 @@ class NotificationService {
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
 
+  /// One id per day scheduled ahead. The first is the id older versions used.
   static const _reminderId = 7;
+  static const maxReminders = 7;
   static const _channel = AndroidNotificationDetails(
     'gridwell_daily',
     'Daily reminder',
@@ -72,13 +74,13 @@ class NotificationService {
     return false;
   }
 
-  /// Replaces any pending reminder with one at [when] (local time).
-  Future<void> scheduleReminder(DateTime when, {required String title, required String body}) async {
+  /// Schedules the [slot]th reminder (0 to [maxReminders] - 1) at [when],
+  /// local time. Call [cancelReminders] first to clear the old ones.
+  Future<void> scheduleReminder(int slot, DateTime when, {required String title, required String body}) async {
     if (!_ready) return;
     try {
-      await _plugin.cancel(id: _reminderId);
       await _plugin.zonedSchedule(
-        id: _reminderId,
+        id: _reminderId + slot,
         scheduledDate: tz.TZDateTime.from(when, tz.local),
         notificationDetails: const NotificationDetails(android: _channel, iOS: DarwinNotificationDetails()),
         // Inexact is fine for a gentle reminder and needs no exact-alarm permission.
@@ -107,10 +109,12 @@ class NotificationService {
     }
   }
 
-  Future<void> cancelReminder() async {
+  Future<void> cancelReminders() async {
     if (!_ready) return;
-    try {
-      await _plugin.cancel(id: _reminderId);
-    } catch (_) {}
+    for (var i = 0; i < maxReminders; i++) {
+      try {
+        await _plugin.cancel(id: _reminderId + i);
+      } catch (_) {}
+    }
   }
 }

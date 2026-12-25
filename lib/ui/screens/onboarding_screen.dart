@@ -7,20 +7,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../engine/model/puzzle.dart';
 import '../../state/providers.dart';
-import '../../state/settings.dart';
 import '../theme/gridwell_theme.dart';
 import '../theme/palette.dart';
 import '../theme/typography.dart';
 import '../widgets/tally.dart';
 
 /// How to play, in three steps: read a clue, find the overlap, cross out and
-/// reveal. Each step has a demo line of real cells.
+/// reveal. Each step has a demo line of real cells. Opened from Settings; a
+/// new player learns on the board instead (state/coach.dart).
 class OnboardingScreen extends ConsumerStatefulWidget {
-  const OnboardingScreen({super.key, this.replay = false});
-
-  /// Opened again from Settings > How to play: finishing returns there
-  /// instead of starting the first puzzle.
-  final bool replay;
+  const OnboardingScreen({super.key});
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -30,19 +26,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _pages = PageController();
   var _page = 0;
 
-  Future<void> _finish({required bool play}) async {
-    if (widget.replay) {
-      context.pop();
-      return;
-    }
-    await ref
-        .read(settingsProvider.notifier)
-        .update((s) => s.copyWith(onboardingDone: true));
-    if (!mounted) return;
-    final first = ref.read(puzzleSetProvider).puzzles.first;
-    context.go('/contents');
-    if (play) context.push('/play/${first.id}');
-  }
+  void _finish() => context.canPop() ? context.pop() : context.go('/contents');
 
   void _next() {
     if (_page < 2) {
@@ -51,7 +35,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         curve: Curves.easeOutCubic,
       );
     } else {
-      _finish(play: true);
+      _finish();
     }
   }
 
@@ -90,10 +74,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       ),
                       Semantics(
                         button: true,
-                        label: 'Skip',
+                        label: 'Close',
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
-                          onTap: () => _finish(play: false),
+                          onTap: _finish,
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(
                               16,
@@ -101,7 +85,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               tallyMargin,
                               12,
                             ),
-                            child: Text('Skip', style: TallyType.body(p.ink2)),
+                            child: Text('Close', style: TallyType.body(p.ink2)),
                           ),
                         ),
                       ),
@@ -178,7 +162,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
               ),
               PrimarySlab(
-                label: _page < 2 ? 'Next' : (widget.replay ? 'Got it' : 'Start playing'),
+                label: _page < 2 ? 'Next' : 'Got it',
                 onPressed: _next,
                 height: 78,
               ),

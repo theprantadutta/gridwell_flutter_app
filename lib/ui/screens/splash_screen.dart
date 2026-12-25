@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../state/new_player.dart';
+import '../../state/providers.dart';
 import '../../state/settings.dart';
 import '../theme/gridwell_theme.dart';
 import '../theme/typography.dart';
@@ -12,7 +16,7 @@ import '../widgets/gridwell_mark.dart';
 /// Picks up exactly where the native splash leaves off: the theme's `--bg`
 /// with the mark at [markSize], centered in the full window. The wordmark
 /// rises beneath it while a row of ticks fills, then the app turns to Home
-/// (or onboarding the first time).
+/// (or, the first time, straight to the first puzzle).
 ///
 /// About a second; static under reduced motion. Never waits on the network.
 class SplashScreen extends ConsumerStatefulWidget {
@@ -53,7 +57,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
       await Future<void>.delayed(const Duration(milliseconds: 150));
     }
     if (!mounted) return;
-    context.go(ref.read(settingsProvider).onboardingDone ? '/contents' : '/onboarding');
+    final firstRun = !ref.read(settingsProvider).onboardingDone;
+    final router = GoRouter.of(context);
+    if (firstRun) {
+      // No tutorial pages: the first thing a new player sees is a puzzle to
+      // play, coached as they go. Home waits underneath.
+      final first = firstPuzzle(ref.read(puzzleSetProvider));
+      unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(onboardingDone: true)));
+      router.go('/contents');
+      unawaited(router.push('/play/${first.id}'));
+    } else {
+      router.go('/contents');
+    }
   }
 
   @override

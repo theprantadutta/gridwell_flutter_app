@@ -15,6 +15,7 @@ import '../services/ads/ad_service.dart';
 import '../services/analytics/analytics_service.dart';
 import 'explain.dart';
 import 'monetization.dart' show bonusHintsProvider;
+import 'new_player.dart';
 import 'online.dart';
 import 'providers.dart';
 import 'services.dart';
@@ -42,6 +43,8 @@ enum HintOutcome {
   /// No video could load, so the hint was given anyway (never block play).
   shownFree,
 }
+
+enum TutorialEvent { begin, complete, skipped }
 
 enum _StrokeAction { fill, erase, cross, uncross }
 
@@ -188,6 +191,8 @@ class CompletionResult {
     required this.collectionSolved,
     required this.collectionTotal,
     required this.completedCollection,
+    this.solvedTotal = 1,
+    this.hintsEarned = 0,
     this.dailyDate,
     this.dailyOnDay = false,
   });
@@ -208,6 +213,12 @@ class CompletionResult {
   final int collectionSolved;
   final int collectionTotal;
   final bool completedCollection;
+
+  /// Puzzles solved so far, dailies included, this one counted.
+  final int solvedTotal;
+
+  /// Bonus hints this solve earned (already in the bank).
+  final int hintsEarned;
 }
 
 /// The most recent completion, read by the completion page.
@@ -419,6 +430,9 @@ class BoardController extends Notifier<BoardSession> {
     }
     board = board.withCells(edits);
 
+    if (state.moves == 0) {
+      unawaited(ref.read(analyticsProvider).log(AnalyticsEvents.firstMove, {'puzzle_id': puzzleId}));
+    }
     _undo.add((before, state.hintCell));
     if (completedLines.isNotEmpty) ref.read(feedbackProvider).lineCompleted();
     _commit(board, moves: state.moves + 1);
@@ -791,12 +805,23 @@ class BoardController extends Notifier<BoardSession> {
     final completedCollection = outcome.isFirstSolve && solvedNow == inCollection.length;
 
     final analytics = ref.read(analyticsProvider);
+    final solvedTotal = solvedCount(await ref.read(progressRepositoryProvider).all());
+    // Premium has unlimited hints, so there is nothing to give it.
+    final hintsEarned = ref.read(entitlementsProvider).premium
+        ? 0
+        : bonusHintsFor(firstSolve: outcome.isFirstSolve, dailyOnDay: onDay, solvedTotal: solvedTotal);
+    if (hintsEarned > 0) {
+      ref.read(bonusHintsProvider.notifier).add(hintsEarned);
+      unawaited(analytics.log(AnalyticsEvents.bonusHintEarned, {'doubled': 'no'}));
+    }
     unawaited(analytics.log(AnalyticsEvents.puzzleComplete, {
       'puzzle_id': puzzleId,
       'size': '${_puzzle.width}x${_puzzle.height}',
       'duration_seconds': timeMs ~/ 1000,
       'used_hints': state.hintsUsed,
       'is_personal_best': outcome.isPersonalBest ? 1 : 0,
+      // Text, so it can be a GA4 dimension: how far a new player gets.
+      'solved_total': '$solvedTotal',
     }));
     if (completedCollection) {
       unawaited(analytics.log(AnalyticsEvents.collectionComplete, {'collection_id': _puzzle.collectionId}));
@@ -812,10 +837,22 @@ class BoardController extends Notifier<BoardSession> {
       collectionSolved: solvedNow,
       collectionTotal: inCollection.length,
       completedCollection: completedCollection,
+      solvedTotal: solvedTotal,
+      hintsEarned: hintsEarned,
       dailyDate: daily,
       dailyOnDay: onDay,
     ));
   }
+
+  /// The coached first puzzle: started, solved, or tips skipped.
+  void logTutorial(TutorialEvent event) => unawaited(ref.read(analyticsProvider).log(
+        switch (event) {
+          TutorialEvent.begin => AnalyticsEvents.tutorialBegin,
+          TutorialEvent.complete => AnalyticsEvents.tutorialComplete,
+          TutorialEvent.skipped => AnalyticsEvents.tutorialSkipped,
+        },
+        {'puzzle_id': puzzleId},
+      ));
 
   /// Logs an abandon (or an open with no move) once per session. Called when
   /// the app goes to the background or the player leaves the board.

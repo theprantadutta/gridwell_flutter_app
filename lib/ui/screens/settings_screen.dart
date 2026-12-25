@@ -87,14 +87,14 @@ class SettingsScreen extends ConsumerWidget {
           ),
         SettingsRow.link(
           label: 'How to play',
-          detail: 'The three steps, again',
-          onTap: () => context.push('/onboarding?replay=1'),
+          detail: 'Three short steps',
+          onTap: () => context.push('/onboarding'),
         ),
         SettingsRow.link(
-          label: 'Show walkthrough again',
+          label: 'Show tips again',
           onTap: () {
             set((x) => x.copyWith(boardTourDone: false));
-            tallyToast(context, 'The walkthrough will play on your next puzzle.');
+            tallyToast(context, 'Tips will show on your next puzzle.');
           },
         ),
       ]),

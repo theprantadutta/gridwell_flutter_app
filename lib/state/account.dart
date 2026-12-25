@@ -74,7 +74,7 @@ final accountActionsProvider = Provider((ref) => AccountActions(ref));
 
 /// Book plates solved before the game suggests keeping progress with an
 /// account. Never on first launch: only once the player is invested.
-const accountOfferAfterSolves = 3;
+const accountOfferAfterSolves = 6;
 
 /// Whether the one-time "keep your progress" offer has been answered.
 class AccountOffer extends Notifier<bool> {

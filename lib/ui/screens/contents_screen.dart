@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../engine/model/puzzle.dart';
 import '../../state/daily.dart';
+import '../../state/new_player.dart';
 import '../../state/online.dart';
 import '../../state/providers.dart';
 import '../../state/store_prompts.dart';
@@ -14,10 +15,14 @@ import '../theme/typography.dart';
 import '../widgets/gridwell_mark.dart';
 import '../widgets/home/daily_slab.dart';
 import '../widgets/home/plate_grid.dart';
+import '../widgets/home/play_slab.dart';
 import '../widgets/tally.dart';
 
-/// Play: overall percent solved, today's daily, every collection's progress,
-/// and the plates of the collection you're in.
+/// Play: overall percent solved, today's daily, the next puzzle, every
+/// collection's progress, and the plates of the collection you're in.
+///
+/// A new player sees one big Play button where the percent goes: "0%" is no
+/// welcome, and the day's puzzle is usually too large for a first go.
 class ContentsScreen extends ConsumerWidget {
   const ContentsScreen({super.key});
 
@@ -43,6 +48,10 @@ class ContentsScreen extends ConsumerWidget {
         .nonNulls
         .firstOrNull;
 
+    final newPlayer = solvedCount(progress) < newPlayerSolves;
+    final play = bookmark ?? suggestedPuzzle(set, progress);
+    final dailyOpen = today != null && !(todayResult?.solved ?? false);
+
     // The collection you're in: the bookmark's, else the first unfinished.
     final featured = bookmark?.collectionId ??
         set.collections
@@ -52,7 +61,11 @@ class ContentsScreen extends ConsumerWidget {
     final featuredPlates = set.inCollection(featured);
     final current = bookmark?.collectionId == featured
         ? bookmark
+        : play?.collectionId == featured
+        ? play
         : featuredPlates.where((x) => !isSolved(x)).firstOrNull;
+
+    String nameOf(PuzzleRecord x) => set.collections.firstWhere((c) => c.id == x.collectionId).name;
 
     return LayoutBuilder(builder: (context, box) {
       final columns = box.maxWidth > 560 ? 6 : 4;
@@ -63,7 +76,9 @@ class ContentsScreen extends ConsumerWidget {
         // rows, section header) is about 340 + 46 per collection. Below that,
         // one row of plates and the foot gap. Any more and the page scrolls
         // when everything already fits.
-        minHeight: 340 + set.collections.length * 46 + tile + 12,
+        // The Play slab adds its own 82; for a new player it replaces the
+        // percent, which is about as tall.
+        minHeight: 340 + (newPlayer || play == null ? 0 : 82) + set.collections.length * 46 + tile + 12,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -91,16 +106,30 @@ class ContentsScreen extends ConsumerWidget {
                   ),
               ]),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(tallyMargin, 18, tallyMargin, 26),
-              child: BigStat(
+            if (newPlayer && play != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: PlaySlab(
+                  puzzle: play,
+                  collection: nameOf(play),
+                  inProgress: bookmark != null,
+                  big: true,
+                  onTap: () => context.push('/play/${play.id}'),
+                ),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.fromLTRB(tallyMargin, 18, tallyMargin, 26),
+                child: BigStat(
                 value: '$percent%',
                 style: TallyType.displayXl(p.ink),
                 label: '$solvedTotal of ${set.puzzles.length}\nsolved',
                 gap: 16,
+                ),
               ),
-            ),
+            if (newPlayer) const SizedBox(height: tallyDivider),
             DailySlab(
+              quiet: newPlayer,
               kicker: 'DAILY',
               puzzle: today,
               solved: todayResult?.solved ?? false,
@@ -112,6 +141,16 @@ class ContentsScreen extends ConsumerWidget {
                       ? () => context.go('/daily')
                       : () => context.push('/play/${today.id}'),
             ),
+            if (!newPlayer && play != null) ...[
+              const SizedBox(height: tallyDivider),
+              PlaySlab(
+                puzzle: play,
+                collection: nameOf(play),
+                inProgress: bookmark != null,
+                lime: !dailyOpen,
+                onTap: () => context.push('/play/${play.id}'),
+              ),
+            ],
             const SizedBox(height: 20),
             for (final c in set.collections)
               _CollectionRow(

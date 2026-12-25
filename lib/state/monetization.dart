@@ -6,6 +6,7 @@ import '../services/ads/ad_service.dart';
 import '../services/analytics/analytics_service.dart';
 import '../services/purchases/product_ids.dart';
 import '../services/purchases/store_service.dart';
+import 'new_player.dart';
 import 'online.dart';
 import 'providers.dart';
 import 'services.dart';
@@ -135,7 +136,8 @@ class PurchaseController extends Notifier<StoreState> {
 
 final purchaseControllerProvider = NotifierProvider<PurchaseController, StoreState>(PurchaseController.new);
 
-/// Bonus hints banked by watching a rewarded interstitial between puzzles.
+/// Bonus hints: earned by solving (see [bonusHintsFor]), doubled with a video
+/// the player asks for, or from a rewarded interstitial between puzzles.
 /// Spent before any rewarded video is asked for, in any puzzle.
 class BonusHints extends Notifier<int> {
   @override
@@ -156,6 +158,28 @@ class BonusHints extends Notifier<int> {
   }
 }
 
+/// How "Double it" went, so the card can say so.
+enum DoubleOutcome { doubled, onUs, notWatched }
+
+/// "Watch a video to double it", on the bonus hint a solve just earned. Only
+/// ever on the player's own tap.
+class RewardDoubler {
+  RewardDoubler(this._ref);
+
+  final Ref _ref;
+
+  Future<DoubleOutcome> doubleIt(int earned) async {
+    final ads = _ref.read(adServiceProvider);
+    final grantsBefore = ads.freeGrants;
+    if (!await ads.showRewarded(AdPlacement.doubleReward)) return DoubleOutcome.notWatched;
+    _ref.read(bonusHintsProvider.notifier).add(earned);
+    unawaited(_ref.read(analyticsProvider).log(AnalyticsEvents.bonusHintEarned, {'doubled': 'yes'}));
+    return ads.freeGrants > grantsBefore ? DoubleOutcome.onUs : DoubleOutcome.doubled;
+  }
+}
+
+final rewardDoublerProvider = Provider((ref) => RewardDoubler(ref));
+
 /// Overridden in main() with the count saved on this device.
 final initialBonusHintsProvider = Provider<int>((ref) => 0);
 
@@ -165,8 +189,8 @@ final bonusHintsProvider = NotifierProvider<BonusHints, int>(BonusHints.new);
 enum BetweenPuzzleAd { none, offerRewardedInterstitial, interstitial }
 
 /// The between-puzzle ad slot: only after a completed puzzle, only from
-/// "Next puzzle", never before the player has solved a few, at most every
-/// third completion and never within four minutes of the last one. Never for
+/// "Next puzzle", never for a new player ([inAdFreeWindow]: the first days and
+/// the first fifteen solves), at most every third completion and never within four minutes of the last one. Never for
 /// Remove Ads or Premium. Never on restart or resume (it is only ever asked
 /// from the completion page).
 ///
@@ -177,7 +201,6 @@ class InterstitialPolicy {
   InterstitialPolicy(this._ref);
 
   final Ref _ref;
-  static const minSolvesBeforeFirst = 6;
   static const everyNthCompletion = 3;
   static const cooldown = Duration(minutes: 4);
 
@@ -188,8 +211,8 @@ class InterstitialPolicy {
 
   BetweenPuzzleAd decide() {
     if (_ref.read(entitlementsProvider).noInterstitials) return BetweenPuzzleAd.none;
-    final solved = (_ref.read(progressProvider).value ?? const {}).values.where((p) => p.isSolved).length;
-    if (solved < minSolvesBeforeFirst) return BetweenPuzzleAd.none;
+    // Unknown progress counts as new: no ad rather than a wrong one.
+    if (inAdFreeWindow(_ref.read(progressProvider).value ?? const {}, DateTime.now())) return BetweenPuzzleAd.none;
     if (_completionsSinceLast < everyNthCompletion) return BetweenPuzzleAd.none;
     final last = _lastShown;
     if (last != null && DateTime.now().difference(last) < cooldown) return BetweenPuzzleAd.none;

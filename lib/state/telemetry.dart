@@ -31,7 +31,7 @@ class Telemetry {
   final Ref _ref;
   String? _lastScreen;
 
-  /// Called on every navigation with the matched route pattern, such as
+  /// Called on every navigation (see `visibleRoute` in ui/router.dart) with the matched route pattern, such as
   /// `/play/:id`. Logs `board`, `collection`, `contents`... once per change.
   void route(String pattern, {String? puzzleId}) {
     final name = screenName(pattern);

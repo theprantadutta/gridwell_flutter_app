@@ -3,10 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../../engine/model/board.dart';
+import '../../engine/model/cell_state.dart';
 import '../../engine/model/clues.dart';
 import '../theme/gridwell_theme.dart';
 import 'board_geometry.dart';
 import 'board_painter.dart';
+import 'coach_rings.dart';
 
 /// The puzzle board: clues and grid, painted, with drag-to-paint input and a
 /// two-finger pinch to zoom when cells are small.
@@ -26,6 +28,7 @@ class BoardView extends StatefulWidget {
     this.cursorCol,
     this.hint,
     this.errorLine,
+    this.coach = const [],
     this.center = false,
     this.enabled = true,
   });
@@ -43,6 +46,10 @@ class BoardView extends StatefulWidget {
 
   /// The clue line that proves the mistake on screen.
   final ErrorLine? errorLine;
+
+  /// Squares the coach is asking for (row-major). Each is ringed until it is
+  /// filled; the rings breathe, unless motion is reduced.
+  final List<int> coach;
 
   /// Center the board in its box. Otherwise it sits at the top, against the
   /// right edge (phones), as [BoardGeometry.originIn] describes.
@@ -211,6 +218,14 @@ class _BoardViewState extends State<BoardView> {
                         ),
                       ),
                     ),
+                    if (widget.coach.isNotEmpty)
+                      CoachRings(
+                        geometry: g,
+                        cells: [
+                          for (final i in widget.coach)
+                            if (widget.board.cells[i] != CellState.filled) i,
+                        ],
+                      ),
                   ]),
                 ),
               ),

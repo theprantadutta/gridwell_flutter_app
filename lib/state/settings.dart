@@ -45,7 +45,8 @@ class Settings {
   final bool highContrast;
   final bool onboardingDone;
 
-  /// The first-game walkthrough has been finished or skipped on this device.
+  /// The coached first puzzle has been solved, or its tips skipped, on this
+  /// device.
   final bool boardTourDone;
 
   /// When the review sheet was last requested. 0 is never.

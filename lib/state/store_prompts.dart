@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/store/app_review_service.dart';
 import '../services/store/app_update_service.dart';
 import 'board_controller.dart';
-import 'providers.dart';
 import 'settings.dart';
 
 export '../services/store/app_update_service.dart' show UpdateCheck;
@@ -58,19 +57,14 @@ class ReviewPrompter {
     final highPoint =
         r.completedCollection ||
         r.beatSizeBest ||
+        (r.outcome.isFirstSolve && r.hintsUsed == 0) ||
         (r.outcome.isPersonalBest && !r.outcome.isFirstSolve);
-    if (!highPoint) return;
+    // One thing at a time: a solve that shows the bonus-hint card waits.
+    if (!highPoint || r.hintsEarned > 0) return;
     final now = DateTime.now();
-    final solves =
-        (await _ref.read(progressRepositoryProvider).all()).values
-            .map((p) => p.solvedAt)
-            .nonNulls
-            .toList()
-          ..sort();
     final asked = _ref.read(settingsProvider).reviewAskedMs;
     final ask = shouldAskForReview(
-      solved: solves.length,
-      firstSolvedAt: solves.firstOrNull,
+      solved: r.solvedTotal,
       lastAskedAt: asked == 0
           ? null
           : DateTime.fromMillisecondsSinceEpoch(asked),

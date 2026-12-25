@@ -42,9 +42,8 @@ class _GridwellAppState extends ConsumerState<GridwellApp> {
     // which would stop the account and entitlement updates.
     final telemetry = ref.listenManual(telemetryProvider, (_, _) {}).read();
     _router.routerDelegate.addListener(() {
-      final config = _router.routerDelegate.currentConfiguration;
-      if (config.isEmpty) return;
-      telemetry.route(config.fullPath, puzzleId: config.pathParameters['id']);
+      final route = visibleRoute(_router.routerDelegate.currentConfiguration);
+      if (route != null) telemetry.route(route.$1, puzzleId: route.$2);
     });
     _lifecycle = AppLifecycleListener(onResume: _onForeground);
     // Smooth motion: after the first frame (the plugin needs the rendering

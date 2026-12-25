@@ -3,15 +3,13 @@ import 'package:in_app_review/in_app_review.dart';
 
 /// Whether this is a good moment to ask. Play and the App Store cap the sheet
 /// to a few per year and skip the rest silently, so it waits for someone who
-/// has played enough to have an opinion, and asks rarely. Pure, for testing.
+/// has finished a few puzzles, and asks rarely. Pure, for testing.
 bool shouldAskForReview({
   required int solved,
-  required DateTime? firstSolvedAt,
   required DateTime? lastAskedAt,
   required DateTime now,
 }) {
-  if (solved < 10 || firstSolvedAt == null) return false;
-  if (now.difference(firstSolvedAt) < const Duration(days: 2)) return false;
+  if (solved < 4) return false;
   return lastAskedAt == null ||
       now.difference(lastAskedAt) >= const Duration(days: 60);
 }

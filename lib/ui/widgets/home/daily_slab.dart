@@ -33,6 +33,7 @@ class DailySlab extends StatelessWidget {
     required this.onTap,
     this.solvedTimeMs,
     this.emptyText,
+    this.quiet = false,
   });
 
   /// "DAILY" or "TODAY"; the date is appended.
@@ -41,6 +42,9 @@ class DailySlab extends StatelessWidget {
   final bool solved;
   final int? solvedTimeMs;
   final VoidCallback? onTap;
+
+  /// Something else on the page is the thing to press: no lime.
+  final bool quiet;
 
   /// Shown when there is no puzzle yet (before the calendar starts).
   final String? emptyText;
@@ -61,10 +65,11 @@ class DailySlab extends StatelessWidget {
         ]),
       );
     }
-    final fg = solved ? p.ink : p.onLime;
+    final plain = solved || quiet;
+    final fg = plain ? p.ink : p.onLime;
     final size = '${x.width}×${x.height}';
     return Pressable(
-      color: solved ? p.surface : p.lime,
+      color: plain ? p.surface : p.lime,
       onTap: onTap,
       semanticLabel: solved
           ? '$kicker, ${x.name}, solved'
@@ -76,7 +81,7 @@ class DailySlab extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Overline(
                 solved ? '$kicker · $date · SOLVED' : '$kicker · $date',
-                color: solved ? p.accent : p.onLime,
+                color: plain ? p.accent : p.onLime,
               ),
               const SizedBox(height: 8),
               FittedBox(
@@ -93,7 +98,10 @@ class DailySlab extends StatelessWidget {
               TallyType.tabular(TallyType.bodyL(fg).copyWith(fontWeight: FontWeight.w900)),
             ),
           ),
-          if (!solved) ...[const SizedBox(width: 14), const RoundArrow()],
+          if (!solved) ...[
+            const SizedBox(width: 14),
+            quiet ? TallyArrow(color: p.ink2, size: 18) : const RoundArrow(),
+          ],
         ]),
       ),
     );

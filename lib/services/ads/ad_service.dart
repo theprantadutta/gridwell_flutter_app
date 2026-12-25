@@ -3,6 +3,7 @@ enum AdPlacement {
   hint,
   revealLine,
   missedDaily,
+  doubleReward,
   afterCompletion;
 
   /// The `placement` value in analytics events, snake_case like the rest.
@@ -10,6 +11,7 @@ enum AdPlacement {
         hint => 'hint',
         revealLine => 'reveal_line',
         missedDaily => 'missed_daily',
+        doubleReward => 'double_reward',
         afterCompletion => 'after_completion',
       };
 }

@@ -19,11 +19,12 @@ import 'package:gridwell_flutter_app/engine/model/cell_state.dart';
 import 'package:gridwell_flutter_app/data/local/app_database.dart';
 import 'package:gridwell_flutter_app/data/remote/api_client.dart';
 import 'package:gridwell_flutter_app/state/board_controller.dart';
+import 'package:gridwell_flutter_app/state/new_player.dart';
 import 'package:gridwell_flutter_app/state/online.dart';
 import 'package:gridwell_flutter_app/state/providers.dart';
 import 'package:gridwell_flutter_app/state/settings.dart';
 import 'package:gridwell_flutter_app/ui/board/board_geometry.dart';
-import 'package:gridwell_flutter_app/ui/board/board_tour.dart';
+import 'package:gridwell_flutter_app/ui/board/coach_rings.dart';
 import 'package:gridwell_flutter_app/ui/board/board_view.dart';
 import 'package:gridwell_flutter_app/ui/router.dart';
 import 'package:gridwell_flutter_app/ui/theme/gridwell_theme.dart';
@@ -70,6 +71,7 @@ void main() {
     Size size, {
     required bool tourDone,
     int width = 5,
+    String? id,
     bool mistakes = true,
     bool dark = false,
     bool autoCross = true,
@@ -101,7 +103,7 @@ void main() {
         ),
       ],
     );
-    final puzzle = set.puzzles.firstWhere((p) => p.width == width);
+    final puzzle = set.puzzles.firstWhere((p) => id == null ? p.width == width : p.id == id);
     final router = buildRouter(onboardingDone: true)..go('/play/${puzzle.id}');
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -206,26 +208,48 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
 
-    testWidgets('walkthrough reaches every step @ $name', (tester) async {
-      final container = await pumpBoard(tester, size, tourDone: false);
-      expect(find.byType(BoardTour), findsOneWidget);
-      for (final title in [
-        'The clues',
-        'The grid',
-        'Fill or mark',
-        'Undo',
-        'Hint',
-      ]) {
-        await shot(tester, 'tour-$name-${title.split(' ').first}');
-        expect(find.text(title), findsWidgets);
-        await tester.tap(find.text('NEXT'));
-        await settle(tester);
+    testWidgets('the coach leads the first puzzle to the end @ $name', (tester) async {
+      final container = await pumpBoard(tester, size, tourDone: false, id: starterPuzzleIds.first);
+      final puzzle = set.puzzles.firstWhere((p) => p.id == starterPuzzleIds.first);
+      final provider = boardControllerProvider(puzzle.id);
+      final view = tester.getRect(find.byType(BoardView));
+      final g = BoardGeometry.fit(puzzle.clues, view.size);
+      final origin = view.topLeft + g.originIn(view.size, center: size.width >= 840 && size.width > size.height * 1.15);
+      expect(find.text('Row 3 says 5'), findsOneWidget);
+      expect(find.text('Skip tips'), findsOneWidget);
+      var steps = 0;
+      while (!container.read(provider).solved && steps < 12) {
+        await shot(tester, 'coach-$name-$steps');
+        final rings = tester.widget<CoachRings>(find.byType(CoachRings));
+        final cells = rings.cells;
+        expect(cells.every((i) => puzzle.solution.cells[i]), isTrue, reason: 'the coach pointed at an empty square');
+        // Fill what is ringed: a drag for a run, taps for separate squares.
+        Offset at(int i) => origin + g.cellRect(i ~/ puzzle.width, i % puzzle.width).center;
+        for (final i in cells) {
+          await tester.tapAt(at(i));
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+        expect(tester.getRect(find.byType(BoardView)), view, reason: 'the coach moved the board');
+        await tester.pump(const Duration(milliseconds: 50));
+        steps++;
       }
-      expect(find.text('Your time'), findsOneWidget);
-      await shot(tester, 'tour-$name-time');
-      await tester.tap(find.text('START SOLVING'));
+      expect(container.read(provider).solved, isTrue);
+      expect(steps, lessThanOrEqualTo(8), reason: 'a first puzzle should take a handful of moves');
       await settle(tester);
-      expect(find.byType(BoardTour), findsNothing);
+      expect(container.read(settingsProvider).boardTourDone, isTrue);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('skipping the tips leaves the board alone @ $name', (tester) async {
+      final container = await pumpBoard(tester, size, tourDone: false, id: starterPuzzleIds.first);
+      final view = tester.getRect(find.byType(BoardView));
+      await tester.tap(find.text('Skip tips'));
+      await settle(tester);
+      expect(find.text('Skip tips'), findsNothing);
+      expect(find.byType(CoachRings), findsNothing);
+      expect(tester.getRect(find.byType(BoardView)), view);
       expect(container.read(settingsProvider).boardTourDone, isTrue);
 
       await tester.pumpWidget(const SizedBox());

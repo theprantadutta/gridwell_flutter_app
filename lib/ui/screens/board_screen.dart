@@ -8,13 +8,14 @@ import 'package:go_router/go_router.dart';
 import '../../engine/model/cell_state.dart';
 import '../../engine/model/clues.dart';
 import '../../state/board_controller.dart';
+import '../../state/coach.dart';
 import '../../state/monetization.dart' show bonusHintsProvider;
+import '../../state/new_player.dart';
 import '../../state/providers.dart';
 import '../../state/services.dart';
 import '../../state/settings.dart';
 import '../board/board_geometry.dart';
 import '../board/board_painter.dart';
-import '../board/board_tour.dart';
 import '../board/board_view.dart';
 import '../theme/gridwell_theme.dart';
 import '../theme/palette.dart';
@@ -55,23 +56,25 @@ class _BoardPageState extends ConsumerState<_BoardPage> with WidgetsBindingObser
   Timer? _ticker;
   bool _navigated = false;
 
-  // What the first-game walkthrough points at.
-  final _boardKey = GlobalKey();
-  final _timerKey = GlobalKey();
-  final _readoutKey = GlobalKey();
-  final _undoKey = GlobalKey();
-  final _modeKey = GlobalKey();
-  final _hintKey = GlobalKey();
-
-  /// The clock waits until the walkthrough is over.
+  /// The first puzzle is coached. The clock waits for the first move.
   late bool _touring = !ref.read(settingsProvider).boardTourDone;
+
+  /// What the coach says now. Worked out between strokes, never during one.
+  CoachTip? _tip;
+  bool _stroking = false;
+
+  /// On a bigger board (tips replayed from Settings) the coach shows how and
+  /// then steps back; a 5×5 is coached to the end.
+  static const _coachedMoves = 6;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _controller = ref.read(boardControllerProvider(widget.puzzleId).notifier);
-    if (!_touring) _controller.resume();
+    final session = ref.read(boardControllerProvider(widget.puzzleId));
+    if (!_touring || session.moves > 0) _controller.resume();
+    if (_touring && session.moves == 0) _controller.logTutorial(TutorialEvent.begin);
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
@@ -96,7 +99,7 @@ class _BoardPageState extends ConsumerState<_BoardPage> with WidgetsBindingObser
         unawaited(ref.read(analyticsProvider).flush());
       case AppLifecycleState.resumed:
         _controller.resetAbandon();
-        if (!_touring) _controller.resume();
+        if (!_touring || ref.read(boardControllerProvider(widget.puzzleId)).moves > 0) _controller.resume();
       default:
         break;
     }
@@ -116,76 +119,14 @@ class _BoardPageState extends ConsumerState<_BoardPage> with WidgetsBindingObser
     if (message != null) tallyToast(context, message);
   }
 
-  void _endTour() {
+  void _leave() => context.canPop() ? context.pop() : context.go('/contents');
+
+  void _endTour(TutorialEvent event) {
+    if (!_touring) return;
     setState(() => _touring = false);
-    _controller.resume();
+    _controller.logTutorial(event);
     unawaited(ref.read(settingsProvider.notifier).update((s) => s.copyWith(boardTourDone: true)));
   }
-
-  Rect _rectOf(GlobalKey key, RenderBox overlay) {
-    final box = key.currentContext!.findRenderObject()! as RenderBox;
-    return box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
-  }
-
-  /// The grid and clue strips, found the way [BoardView] lays them out.
-  (Rect grid, List<Rect> clues) _boardParts(RenderBox overlay, {required bool center}) {
-    final view = _rectOf(_boardKey, overlay);
-    final g = BoardGeometry.fit(ref.read(boardControllerProvider(widget.puzzleId)).puzzle.clues, view.size);
-    final origin = view.topLeft + g.originIn(view.size, center: center);
-    final grid = g.gridRect.shift(origin);
-    return (
-      grid,
-      [
-        Rect.fromLTRB(grid.left, origin.dy + BoardGeometry.tickBand, grid.right, grid.top),
-        Rect.fromLTRB(origin.dx, grid.top, grid.left, grid.bottom),
-      ],
-    );
-  }
-
-  List<TourStep> _tourSteps({required bool timer, required bool readout, required bool center}) => [
-        TourStep(
-          title: 'The clues',
-          body: 'Each number is a run of filled squares, in order. Numbers on top read down their '
-              'column, and numbers at the side read across their row.',
-          targets: (o) => _boardParts(o, center: center).$2,
-        ),
-        TourStep(
-          title: 'The grid',
-          body: 'Tap a square to mark it, or drag across several at once. '
-              'On the biggest boards, pinch to zoom in.',
-          targets: (o) => [_boardParts(o, center: center).$1],
-        ),
-        TourStep(
-          title: 'Fill or mark',
-          body: 'FILL marks a square as part of the picture. MARK puts a dash on one you know is empty. '
-              'Dashes are only notes to yourself.',
-          targets: (o) => [_rectOf(_modeKey, o)],
-        ),
-        if (readout)
-          TourStep(
-            title: 'Row and column',
-            body: 'The clues for the square you touched appear here, large enough to read. '
-                'Finished clues fade.',
-            targets: (o) => [_rectOf(_readoutKey, o)],
-          ),
-        TourStep(
-          title: 'Undo',
-          body: 'Takes back your last move. Use it as often as you like.',
-          targets: (o) => [_rectOf(_undoKey, o)],
-        ),
-        TourStep(
-          title: 'Hint',
-          body: 'Stuck? A hint finds the next square logic can prove and shows its working. '
-              'The number beside it shows how many you have left.',
-          targets: (o) => [_rectOf(_hintKey, o)],
-        ),
-        if (timer)
-          TourStep(
-            title: 'Your time',
-            body: 'The clock starts when you do and pauses when you leave. You can hide it in Settings.',
-            targets: (o) => [_rectOf(_timerKey, o)],
-          ),
-      ];
 
   @override
   Widget build(BuildContext context) {
@@ -202,34 +143,49 @@ class _BoardPageState extends ConsumerState<_BoardPage> with WidgetsBindingObser
     ref.listen(lastCompletionProvider, (_, result) {
       if (_navigated || result == null || result.puzzle.id != widget.puzzleId) return;
       _navigated = true;
+      _endTour(TutorialEvent.complete);
       final router = GoRouter.of(context);
       Future.delayed(const Duration(milliseconds: 350), () {
         if (mounted) router.pushReplacement('/complete');
       });
     });
 
-    // The walkthrough points at the controls, so an open note waits behind it.
-    final note = _touring ? null : session.note;
+    if (_touring && !_stroking) {
+      _tip = coachTip(puzzle.clues, session.board);
+      if (puzzle.width > 5 && session.moves >= _coachedMoves) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _endTour(TutorialEvent.complete);
+        });
+      }
+    }
+    final tip = _touring ? _tip : null;
+    // The second puzzle opens with one line about the two buttons the first
+    // one did not need. It goes with the first touch.
+    final secondTip = !_touring &&
+        session.moves == 0 &&
+        session.cursorRow == null &&
+        !isDaily &&
+        solvedCount(ref.watch(progressProvider).value ?? const {}) == 1;
+
+    final note = session.note;
     // Boards up to 15×15 show the big clock under the grid. 20×20 boards have
     // tiny clues, so that space holds a large readout of the active lines and
     // the clock moves up to the top bar. Hiding the clock also frees the space
     // for the readout.
     final bigTimer = settings.showTimer && puzzle.width < 20;
-    final readout = !bigTimer;
     final clock = formatClock(_controller.elapsedMs);
     final topTimer = settings.showTimer && (!bigTimer || note != null);
 
     final topBar = TallyTopBar(
       title: puzzle.name,
       chip: '${puzzle.width}×${puzzle.height}',
-      onBack: () => context.pop(),
+      onBack: _leave,
       trailing: topTimer
-          ? Text.rich(clockSpan(clock, TallyType.tabular(TallyType.titleS(p.ink))), key: note == null ? _timerKey : null, maxLines: 1)
+          ? Text.rich(clockSpan(clock, TallyType.tabular(TallyType.titleS(p.ink))), maxLines: 1)
           : null,
     );
 
     Widget boardView({required bool center}) => BoardView(
-          key: _boardKey,
           clues: puzzle.clues,
           board: session.board,
           rowRetired: session.rowRetired,
@@ -243,23 +199,46 @@ class _BoardPageState extends ConsumerState<_BoardPage> with WidgetsBindingObser
           errorLine: note != null && note.kind == BoardNoteKind.mistake
               ? ErrorLine(isRow: note.lineAxisIsRow, index: note.lineIndex)
               : null,
+          coach: note == null && tip != null && tip.cells.isNotEmpty ? tip.cells : const [],
           center: center,
           enabled: !session.solved,
-          onStrokeStart: _controller.strokeStart,
+          onStrokeStart: (r, c) {
+            _stroking = true;
+            _controller.strokeStart(r, c);
+          },
           onStrokeMove: _controller.strokeMove,
-          onStrokeEnd: _controller.strokeEnd,
-          onStrokeCancel: _controller.strokeCancel,
+          onStrokeEnd: () {
+            _stroking = false;
+            _controller.strokeEnd();
+            if (_touring && mounted) setState(() {});
+          },
+          onStrokeCancel: () {
+            _stroking = false;
+            _controller.strokeCancel();
+          },
         );
 
     final bigModes = puzzle.width < 20;
     Widget dock({required double inset}) {
-      final middle = bigTimer
+      final middle = tip != null
+          ? _CoachStrip(
+              kicker: 'Your first puzzle',
+              title: tip.title,
+              body: tip.body,
+              onSkip: () => _endTour(TutorialEvent.skipped),
+            )
+          : secondTip
+          ? const _CoachStrip(
+              kicker: 'Two more things',
+              title: 'Mark and Hint',
+              body: 'MARK puts a dash on squares you know are empty. HINT finds the next square and shows why.',
+            )
+          : bigTimer
           ? _BigClock(
-              timerKey: _timerKey,
               clock: clock,
               label: isDaily ? 'ELAPSED\nTHE DAILY' : 'ELAPSED\n${collectionName.toUpperCase()} ${puzzle.plateNumber}',
             )
-          : _LineReadout(key: _readoutKey, session: session);
+          : _LineReadout(session: session);
       return Stack(
         fit: StackFit.expand,
         children: [
@@ -269,9 +248,6 @@ class _BoardPageState extends ConsumerState<_BoardPage> with WidgetsBindingObser
               session: session,
               controller: _controller,
               onHint: _hint,
-              undoKey: _undoKey,
-              modeKey: _modeKey,
-              hintKey: _hintKey,
               modeHeight: bigModes ? 132 : 104,
               inset: inset,
             ),
@@ -341,30 +317,82 @@ class _BoardPageState extends ConsumerState<_BoardPage> with WidgetsBindingObser
       ]);
     });
 
-    if (!_touring) return page;
-    return Stack(children: [
-      page,
-      Positioned.fill(
-        child: LayoutBuilder(
-          builder: (context, c) => BoardTour(
-            steps: _tourSteps(
-              timer: settings.showTimer,
-              readout: readout,
-              center: c.maxWidth >= 840 && c.maxWidth > c.maxHeight * 1.15,
-            ),
-            onDone: _endTour,
+    // Reached as the only page (no Home beneath it): Back still goes Home.
+    if (context.canPop()) return page;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: page,
+    );
+  }
+}
+
+/// The first puzzle's coach, in the space under the board: what the ringed
+/// line says and what to do about it. Never covers the board or blocks a tap;
+/// it reads the board after every move and moves on by itself.
+class _CoachStrip extends StatelessWidget {
+  const _CoachStrip({required this.kicker, required this.title, required this.body, this.onSkip});
+
+  final String kicker;
+  final String title;
+  final String body;
+  final VoidCallback? onSkip;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(tallyMargin, 14, 0, 6),
+      child: LayoutBuilder(
+        builder: (context, box) => FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: math.min(box.maxWidth, 560),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(child: Overline(kicker, color: p.accent)),
+                if (onSkip != null)
+                  Semantics(
+                    button: true,
+                    label: 'Skip the tips',
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onSkip,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 10, tallyMargin, 10),
+                        child: Text('Skip tips', style: TallyType.label(p.ink2)),
+                      ),
+                    ),
+                  ),
+              ]),
+              SizedBox(height: onSkip == null ? 10 : 2),
+              Padding(
+                padding: const EdgeInsets.only(right: tallyMargin),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title, style: TallyType.titleS(p.ink)),
+                    const SizedBox(height: 7),
+                    Text(body, style: TallyType.prose(p.ink)),
+                  ]),
+                ),
+              ),
+            ]),
           ),
         ),
       ),
-    ]);
+    );
   }
 }
 
 /// "6:18" at `display-m` with "ELAPSED / COASTLINE 15" beside it.
 class _BigClock extends StatelessWidget {
-  const _BigClock({required this.timerKey, required this.clock, required this.label});
+  const _BigClock({required this.clock, required this.label});
 
-  final Key timerKey;
   final String clock;
   final String label;
 
@@ -376,7 +404,7 @@ class _BigClock extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text.rich(clockSpan(clock, TallyType.displayM(p.ink)), key: timerKey, maxLines: 1),
+          child: Text.rich(clockSpan(clock, TallyType.displayM(p.ink)), maxLines: 1),
         ),
         const SizedBox(width: 16),
         Expanded(
@@ -400,7 +428,7 @@ class _BigClock extends StatelessWidget {
 /// longest fits, inside a block of fixed height. Moving between rows changes
 /// the numbers and nothing else: no rescaling, no re-centering.
 class _LineReadout extends StatelessWidget {
-  const _LineReadout({super.key, required this.session});
+  const _LineReadout({required this.session});
 
   final BoardSession session;
 
@@ -504,9 +532,6 @@ class _Controls extends ConsumerWidget {
     required this.session,
     required this.controller,
     required this.onHint,
-    required this.undoKey,
-    required this.modeKey,
-    required this.hintKey,
     required this.modeHeight,
     required this.inset,
   });
@@ -514,9 +539,6 @@ class _Controls extends ConsumerWidget {
   final BoardSession session;
   final BoardController controller;
   final VoidCallback onHint;
-  final Key undoKey;
-  final Key modeKey;
-  final Key hintKey;
   final double modeHeight;
   final double inset;
 
@@ -530,9 +552,8 @@ class _Controls extends ConsumerWidget {
       color: p.sunk,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         SlabRow(children: [
-          SlabButton(key: undoKey, label: 'Undo', enabled: session.canUndo, onPressed: controller.undo),
+          SlabButton(label: 'Undo', enabled: session.canUndo, onPressed: controller.undo),
           SlabButton(
-            key: hintKey,
             label: 'Hint',
             onPressed: onHint,
             trailing: hintsLeft == null ? null : CountBadge(hintsLeft > 0 ? '$hintsLeft' : '▶'),
@@ -540,7 +561,6 @@ class _Controls extends ConsumerWidget {
         ]),
         const SizedBox(height: tallyDivider),
         SizedBox(
-          key: modeKey,
           height: modeHeight + inset,
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(

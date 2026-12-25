@@ -7,6 +7,8 @@ import '../../state/account.dart';
 import '../../state/board_controller.dart';
 import '../../state/completion.dart';
 import '../../state/monetization.dart';
+import '../../state/daily.dart';
+import '../../state/new_player.dart';
 import '../../state/online.dart';
 import '../../state/reminders.dart';
 import '../../state/settings.dart';
@@ -51,6 +53,8 @@ class _CompletionScreenState extends ConsumerState<CompletionScreen>
     if (r != null) {
       ref.read(interstitialPolicyProvider).recordCompletion();
       ref.read(reviewPrompterProvider).onCompletion(r);
+      // Today's reminder is no longer needed.
+      if (r.dailyOnDay) ref.read(reminderSchedulerProvider).reschedule();
       // Board state lives for the whole session, so a finished board would come
       // back dead on "Solve again". Drop it once the route transition is over:
       // nothing watches it then, so no empty board flashes and no new session starts.
@@ -110,7 +114,7 @@ class _CompletionScreenState extends ConsumerState<CompletionScreen>
     }
     if (!mounted) return;
     if (next == null) {
-      context.go(_result?.dailyDate != null ? '/daily' : '/contents');
+      context.go('/contents');
     } else {
       context.pushReplacement('/play/${next.id}');
     }
@@ -132,7 +136,15 @@ class _CompletionScreenState extends ConsumerState<CompletionScreen>
     final collectionName = isDaily
         ? 'The Daily'
         : set.collections.firstWhere((c) => c.id == puzzle.collectionId).name;
-    final next = isDaily ? null : nextPuzzleAfter(set, ref.watch(progressProvider).value ?? const {}, puzzle);
+    // After a daily too: there is always one more to play.
+    final next = nextPuzzleAfter(set, ref.watch(progressProvider).value ?? const {}, puzzle);
+    final settings = ref.watch(settingsProvider);
+    // One card at most, and none after the very first puzzle: that moment
+    // belongs to the picture and the next puzzle.
+    final offerReminder = r.solvedTotal >= 2 && r.outcome.isFirstSolve && !settings.notificationsAsked;
+    final offerAccount = ref.watch(showAccountOfferProvider);
+    final today = ref.watch(todayDailyProvider);
+    final todaySolved = ref.watch(dailyResultsProvider).value?[localDateString(DateTime.now())]?.solved ?? false;
     final pad = MediaQuery.paddingOf(context);
     final kicker = isDaily
         ? (r.dailyOnDay ? 'Solved · The Daily' : 'Solved late · The Daily')
@@ -160,8 +172,7 @@ class _CompletionScreenState extends ConsumerState<CompletionScreen>
               // A card (reminder or account offer) needs room too, so the
               // picture gives some up rather than push the card off screen.
               // Decided once: answering the card must not resize the picture.
-              final card = _heroMadeRoom ??= (r.outcome.isFirstSolve && !ref.read(settingsProvider).notificationsAsked) ||
-                  ref.read(showAccountOfferProvider);
+              final card = _heroMadeRoom ??= r.hintsEarned > 0 || offerReminder || offerAccount;
               final share = c.maxWidth >= 600 ? 0.38 : (card ? 0.28 : 0.5);
               final heroHeight = (pad.top + pictureHeight).clamp(0.0, c.maxHeight * share);
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -195,6 +206,11 @@ class _CompletionScreenState extends ConsumerState<CompletionScreen>
                           const SizedBox(height: 14),
                           Opacity(opacity: time, child: _TimeLine(result: r, shownMs: shownMs)),
                           const SizedBox(height: 26),
+                          if (isDaily && r.dailyOnDay)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 14),
+                              child: Opacity(opacity: progress, child: const _StreakLine()),
+                            ),
                           if (isDaily)
                             Opacity(
                               opacity: progress,
@@ -217,10 +233,20 @@ class _CompletionScreenState extends ConsumerState<CompletionScreen>
                             ),
                           if (isDaily && r.dailyOnDay)
                             Opacity(opacity: progress, child: _Leaderboard(date: r.dailyDate!)),
-                          if (r.outcome.isFirstSolve && !ref.watch(settingsProvider).notificationsAsked)
+                          if (r.hintsEarned > 0)
+                            IgnorePointer(
+                              ignoring: cta < 1,
+                              child: Opacity(opacity: cta, child: _BonusHintCard(earned: r.hintsEarned)),
+                            )
+                          else if (offerReminder)
                             IgnorePointer(ignoring: cta < 1, child: Opacity(opacity: cta, child: const _ReminderOptIn()))
-                          else if (ref.watch(showAccountOfferProvider))
-                            IgnorePointer(ignoring: cta < 1, child: Opacity(opacity: cta, child: const _AccountOffer())),
+                          else if (offerAccount)
+                            IgnorePointer(ignoring: cta < 1, child: Opacity(opacity: cta, child: const _AccountOffer()))
+                          else if (!isDaily && !todaySolved && today != null && r.solvedTotal >= newPlayerSolves)
+                            IgnorePointer(
+                              ignoring: cta < 1,
+                              child: Opacity(opacity: cta, child: _TodayRow(size: '${today.width}×${today.height}', id: today.id)),
+                            ),
                         ]),
                       ),
                     ),
@@ -244,7 +270,7 @@ class _CompletionScreenState extends ConsumerState<CompletionScreen>
                         ),
                       ]),
                       PrimarySlab(
-                        label: next == null ? (isDaily ? 'Back to the calendar' : 'Back to contents') : 'Next puzzle',
+                        label: next == null ? 'Back to contents' : 'Next puzzle',
                         sublabel: next == null ? null : 'No. ${next.plateNumber} · ${next.width}×${next.height}',
                         onPressed: () => _next(next),
                       ),
@@ -446,7 +472,123 @@ class _OfferCard extends StatelessWidget {
   }
 }
 
-/// After the first solve: offer the 7 PM reminder. The OS permission prompt
+/// "3 day streak. Back tomorrow makes it 4."
+class _StreakLine extends ConsumerWidget {
+  const _StreakLine();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final n = ref.watch(dailyStreakProvider).current;
+    if (n == 0) return const SizedBox();
+    return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+      Text('$n', style: TallyType.titleL(p.accent)),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Text(
+          n == 1 ? 'day in a row. Solve tomorrow\'s puzzle to start a streak.' : 'days in a row. Tomorrow makes it ${n + 1}.',
+          style: TallyType.prose(p.ink),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// A plain row to the day's puzzle while it is still open.
+class _TodayRow extends StatelessWidget {
+  const _TodayRow({required this.size, required this.id});
+
+  final String size;
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.only(top: 22),
+      child: Pressable(
+        color: p.surface,
+        onTap: () => context.pushReplacement('/play/$id'),
+        semanticLabel: "Play today's puzzle, $size",
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+          child: Row(children: [
+            Expanded(child: Text("Today's puzzle is open", style: TallyType.body(p.ink))),
+            Text(size, style: TallyType.bodyS(p.accent)),
+            const SizedBox(width: 12),
+            TallyArrow(color: p.ink2, size: 16),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// A bonus hint this solve earned, already in the bank, and the offer to
+/// double it with a video. Nothing plays unless the player taps.
+class _BonusHintCard extends ConsumerStatefulWidget {
+  const _BonusHintCard({required this.earned});
+
+  final int earned;
+
+  @override
+  ConsumerState<_BonusHintCard> createState() => _BonusHintCardState();
+}
+
+class _BonusHintCardState extends ConsumerState<_BonusHintCard> {
+  bool _busy = false;
+  bool _doubled = false;
+
+  Future<void> _double() async {
+    if (_busy || _doubled) return;
+    setState(() => _busy = true);
+    final outcome = await ref.read(rewardDoublerProvider).doubleIt(widget.earned);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _doubled = outcome != DoubleOutcome.notWatched;
+    });
+    tallyToast(context, switch (outcome) {
+      DoubleOutcome.doubled => 'Doubled. Thanks for watching.',
+      DoubleOutcome.onUs => 'No video right now, so this one is on us. Doubled.',
+      DoubleOutcome.notWatched => 'The video was closed early. You keep the hint you earned.',
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final got = widget.earned * (_doubled ? 2 : 1);
+    final banked = ref.watch(bonusHintsProvider);
+    return Padding(
+      padding: const EdgeInsets.only(top: 22),
+      child: ColoredBox(
+        color: p.surface,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+            child: Row(children: [
+              Text('+$got', style: TallyType.titleL(p.accent)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  got == 1 ? 'Bonus hint earned. You have $banked saved.' : 'Bonus hints earned. You have $banked saved.',
+                  style: TallyType.prose(p.ink),
+                ),
+              ),
+            ]),
+          ),
+          if (!_doubled)
+            SlabRow(height: 50, children: [
+              SlabButton(label: '▶  Watch a video to double it', onPressed: _double, enabled: !_busy, color: p.track),
+            ]),
+        ]),
+      ),
+    );
+  }
+}
+
+/// After the second solve: offer the 7 PM reminder. The OS permission prompt
 /// only appears if the player says yes here.
 class _ReminderOptIn extends ConsumerWidget {
   const _ReminderOptIn();

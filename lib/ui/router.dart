@@ -20,15 +20,23 @@ import 'screens/splash_screen.dart';
 import 'screens/store_screen.dart';
 import 'screens/themes_screen.dart';
 
+/// The route on top of the stack: its pattern (`/play/:id`) and `:id`.
+///
+/// Not simply `config.fullPath`: that skips every page opened with `push`, so
+/// the board, the completion page and the store would never be reported.
+(String, String?)? visibleRoute(RouteMatchList config) {
+  if (config.isEmpty) return null;
+  final top = config.last;
+  final shown = top is ImperativeRouteMatch ? top.matches : config;
+  return (shown.fullPath, shown.pathParameters['id']);
+}
+
 GoRouter buildRouter({required bool onboardingDone}) => GoRouter(
-      // The splash decides where to go next (contents, or onboarding first time).
+      // The splash decides where to go next (Home, with the first puzzle on top the first time).
       initialLocation: '/splash',
       routes: [
         GoRoute(path: '/splash', pageBuilder: (_, _) => const NoTransitionPage(child: SplashScreen())),
-        GoRoute(
-          path: '/onboarding',
-          builder: (_, state) => OnboardingScreen(replay: state.uri.queryParameters['replay'] == '1'),
-        ),
+        GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
         ShellRoute(
           builder: (context, state, child) => HomeShell(location: state.uri.path, child: child),
           routes: [

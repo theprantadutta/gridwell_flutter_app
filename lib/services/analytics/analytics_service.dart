@@ -47,7 +47,15 @@ class MemoryAnalytics implements AnalyticsService {
 
 /// Event names in one place so they cannot drift.
 abstract final class AnalyticsEvents {
+  /// GA4's own names, so its funnel reports pick them up.
+  static const tutorialBegin = 'tutorial_begin';
+  static const tutorialComplete = 'tutorial_complete';
+  static const tutorialSkipped = 'tutorial_skipped';
+
   static const puzzleStart = 'puzzle_start';
+
+  /// The first square touched on a board: opened versus actually played.
+  static const firstMove = 'first_move';
   static const puzzleComplete = 'puzzle_complete';
   static const puzzleAbandon = 'puzzle_abandon';
   static const puzzleOpenNoMove = 'puzzle_open_no_move';
@@ -59,6 +67,8 @@ abstract final class AnalyticsEvents {
   static const dailyCompleted = 'daily_completed';
   static const adShown = 'ad_shown';
   static const adCompleted = 'ad_completed';
+  /// A solve earned a bonus hint (`doubled`: "yes" once the video is watched).
+  static const bonusHintEarned = 'bonus_hint_earned';
   static const iapViewed = 'iap_viewed';
   static const iapPurchased = 'iap_purchased';
   static const settingsChanged = 'settings_changed';
