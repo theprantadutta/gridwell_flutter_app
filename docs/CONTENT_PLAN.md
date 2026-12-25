@@ -24,13 +24,25 @@ so each has to be a fair place to begin. Later collections start a little higher
 
 ## Daily pool
 
-90 pictures, separate from the campaign and never repeated in it. Sizes: 40 at 10x10, 45 at
-15x15, 5 at 20x20. Difficulty is capped at the campaign's 80th percentile, because quitting a
+150 pictures, separate from the campaign and never repeated in it. The calendar starts 2026-11-04,
+one puzzle a day, so the pool lasts through 2027-04-02. Difficulty is capped at the campaign's 80th percentile, because quitting a
 daily is worse than quitting a campaign puzzle. Exported to the API repo as `daily_pool.json`.
+
+| Batch | Folder | Pool positions | 10x10 | 15x15 | 20x20 |
+|---|---|---|---|---|---|
+| 1 | `content/daily/` | 0-89 | 40 | 45 | 5 |
+| 2 | `content/daily/batch-02/` | 90-149 | 40 | 20 | 0 |
+
+Size columns count the nearest size, as in the campaign table.
+
+**Shipped batches are frozen.** Day N is `pool[N]` in every installed app and on the server, so a
+scheduled puzzle can never move or change. Each batch is shuffled on its own and appended. To add
+dailies, create the next `batch-NN` folder; never add, rename, edit or remove a file in a shipped one.
+`test/content/puzzle_set_test.dart` pins the order and grids of each batch.
 
 ## Picture format
 
-`content/campaign/<collection>/<slug>.txt` and `content/daily/<slug>.txt`:
+`content/campaign/<collection>/<slug>.txt` and `content/daily/[batch-NN/]<slug>.txt`:
 
 ```
 name: Lighthouse
@@ -47,7 +59,7 @@ source: original
   `s` stone, `i` indigo. Tally draws them as ink (page ink), coral, lime, moss and sea.
 - The solution is every non-background cell. Color is shown only in the revealed picture,
   since the puzzle itself is monochrome.
-- The id is `<collection>-<slug>` (campaign) or `daily-<slug>`.
+- The id is `<collection>-<slug>` (campaign) or `daily-<slug>` (the batch is not part of it).
 
 ## Pipeline
 

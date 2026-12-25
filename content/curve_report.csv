@@ -239,3 +239,63 @@ daily,87,daily-a-lightning,"Lightning Bolt",10,10,3,6,0.620,0.490,37.86,false
 daily,88,daily-a-cupcake,"Cupcake",10,10,2,4,0.760,0.630,25.31,false
 daily,89,daily-b-rocking-horse,"Rocking Horse",15,11,3,6,0.697,0.461,36.62,false
 daily,90,daily-b-rain-cloud,"Rain Cloud",15,14,3,4,0.838,0.381,29.47,false
+daily,91,daily-a-campfire,"Campfire",10,10,3,4,0.750,0.560,30.74,false
+daily,92,daily-a-t-rex,"T-Rex",10,10,4,7,0.380,0.500,48.93,false
+daily,93,daily-a-toaster,"Toaster",10,10,2,1,0.960,0.660,15.59,false
+daily,94,daily-a-backpack,"Backpack",10,10,2,2,0.960,0.680,16.45,false
+daily,95,daily-b-sewing-machine,"Sewing Machine",15,11,2,1,0.976,0.642,17.01,false
+daily,96,daily-b-washing-machine,"Washing Machine",14,14,2,5,0.949,0.694,22.44,false
+daily,97,daily-a-magic-potion,"Magic Potion",10,10,2,6,0.640,0.480,33.62,false
+daily,98,daily-b-monkey,"Monkey",15,13,2,5,0.877,0.621,25.98,false
+daily,99,daily-a-ringed-planet,"Ringed Planet",10,7,2,4,0.800,0.600,24.39,false
+daily,100,daily-a-studio-mic,"Studio Mic",10,10,3,6,0.460,0.440,40.66,false
+daily,101,daily-a-diamond-ring,"Diamond Ring",10,10,3,8,0.360,0.400,44.87,false
+daily,102,daily-a-question-mark,"Question Mark",10,10,5,8,0.420,0.380,49.89,false
+daily,103,daily-b-cow,"Cow",15,13,3,8,0.682,0.631,38.10,false
+daily,104,daily-b-nesting-doll,"Nesting Doll",11,15,2,4,0.855,0.782,20.69,false
+daily,105,daily-a-popcorn,"Popcorn",10,10,2,5,0.760,0.640,26.41,false
+daily,106,daily-b-desk-globe,"Desk Globe",15,15,3,9,0.658,0.631,40.68,false
+daily,107,daily-a-candy-cane,"Candy Cane",10,10,3,6,0.500,0.310,36.54,false
+daily,108,daily-a-puppy,"Puppy",10,9,2,2,0.956,0.756,14.53,false
+daily,109,daily-a-calculator,"Calculator",10,10,1,0,1.000,0.700,8.80,false
+daily,110,daily-a-alien,"Alien",10,10,3,8,0.600,0.580,39.35,false
+daily,111,daily-a-goldfish,"Goldfish",10,7,2,3,0.886,0.700,18.52,false
+daily,112,daily-b-bathtub,"Bathtub",15,13,4,9,0.672,0.544,45.29,false
+daily,113,daily-b-arcade-machine,"Arcade Machine",11,15,2,4,0.927,0.655,21.93,false
+daily,114,daily-a-tractor,"Tractor",10,10,2,7,0.740,0.690,28.37,false
+daily,115,daily-a-traffic-light,"Traffic Light",10,10,2,2,0.800,0.660,20.93,false
+daily,116,daily-a-cookie,"Cookie",10,10,2,2,0.940,0.730,15.75,false
+daily,117,daily-a-treasure-chest,"Treasure Chest",10,8,2,2,0.950,0.800,13.39,false
+daily,118,daily-a-avocado,"Avocado",10,10,3,6,0.680,0.560,35.16,false
+daily,119,daily-b-eiffel-tower,"Eiffel Tower",15,15,2,5,0.738,0.333,28.99,false
+daily,120,daily-b-unicorn,"Unicorn",15,15,3,7,0.733,0.627,36.23,false
+daily,121,daily-b-dachshund,"Dachshund",15,9,4,9,0.511,0.526,48.45,false
+daily,122,daily-b-astronaut,"Astronaut",15,15,3,8,0.778,0.631,36.34,false
+daily,123,daily-a-banana,"Banana",10,10,4,7,0.480,0.450,45.23,false
+daily,124,daily-b-trumpet,"Trumpet",15,7,2,7,0.714,0.552,32.43,false
+daily,125,daily-b-scooter,"Scooter",15,11,2,8,0.764,0.527,34.41,false
+daily,126,daily-b-desert-island,"Desert Island",15,15,3,10,0.604,0.556,45.16,false
+daily,127,daily-a-cassette-tape,"Cassette Tape",10,8,1,0,1.000,0.850,4.77,false
+daily,128,daily-a-rabbit-in-a-hat,"Rabbit in a Hat",10,10,2,2,0.880,0.620,19.89,false
+daily,129,daily-a-wrapped-candy,"Wrapped Candy",10,7,1,0,1.000,0.886,3.70,false
+daily,130,daily-a-traffic-cone,"Traffic Cone",10,10,1,0,1.000,0.560,12.16,false
+daily,131,daily-a-envelope,"Envelope",10,8,1,0,1.000,0.900,3.57,false
+daily,132,daily-a-paint-roller,"Paint Roller",10,10,3,5,0.750,0.540,32.56,false
+daily,133,daily-a-snow-globe,"Snow Globe",10,9,5,9,0.567,0.578,48.35,false
+daily,134,daily-b-fire-truck,"Fire Truck",15,13,2,5,0.831,0.687,25.53,false
+daily,135,daily-a-helicopter,"Helicopter",10,9,3,7,0.544,0.544,40.04,false
+daily,136,daily-a-game-controller,"Game Controller",10,8,3,5,0.825,0.713,26.11,false
+daily,137,daily-b-llama,"Llama",11,15,2,8,0.648,0.558,36.56,false
+daily,138,daily-a-television,"Television",10,10,3,6,0.740,0.630,31.98,false
+daily,139,daily-a-medal,"Medal",10,10,3,8,0.520,0.680,38.95,false
+daily,140,daily-a-holiday-wreath,"Holiday Wreath",10,10,3,7,0.520,0.560,40.49,false
+daily,141,daily-a-cowboy-hat,"Cowboy Hat",10,6,1,0,1.000,0.717,7.55,false
+daily,142,daily-b-roller-skate,"Roller Skate",15,13,2,5,0.785,0.549,30.01,false
+daily,143,daily-a-floppy-disk,"Floppy Disk",10,10,2,1,0.980,0.690,14.37,false
+daily,144,daily-a-shield,"Shield",10,10,2,2,0.840,0.660,19.93,false
+daily,145,daily-a-fire-hydrant,"Fire Hydrant",10,10,2,6,0.540,0.500,36.60,false
+daily,146,daily-a-dice,"Dice",10,10,1,0,1.000,0.800,6.40,false
+daily,147,daily-a-submarine,"Submarine",10,8,2,2,0.950,0.575,18.79,false
+daily,148,daily-b-excavator,"Excavator",15,12,3,11,0.528,0.539,47.85,false
+daily,149,daily-b-dragonfly,"Dragonfly",15,14,3,8,0.762,0.476,38.99,false
+daily,150,daily-a-french-fries,"French Fries",10,10,2,4,0.920,0.780,17.71,false

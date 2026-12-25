@@ -1,0 +1,12 @@
+name: Snow Globe
+source: original
+---
+...iiii...
+.ii....ii.
+i...s....i
+i..sss...i
+i.sssss..i
+i...k....i
+.iiiiiiii.
+.rrrrrrrr.
+rrrrrrrrrr

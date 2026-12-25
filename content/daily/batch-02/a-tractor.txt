@@ -1,0 +1,13 @@
+name: Tractor
+source: original
+---
+..kkkkk...
+..k..k..k.
+..k..k..k.
+.rrrrrrrrr
+rrrrrrrrrr
+.kkkkrrrrr
+kkkkkkrrrr
+kk..kk.kkk
+kk..kk.k.k
+.kkkk..kkk

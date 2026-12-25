@@ -1,0 +1,10 @@
+name: Goldfish
+source: original
+---
+...ooo....
+.rrrrrr..r
+rr.rrrrrrr
+rrrrorrrr.
+rrrorrrrrr
+.rrrrrr.rr
+...oo....r

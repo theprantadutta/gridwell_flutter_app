@@ -1,0 +1,12 @@
+name: Helicopter
+source: original
+---
+.kkkkkkkkk
+.....k....
+r...rrrr..
+rrrrrr..r.
+r.rrrr...r
+...rrrrrrr
+....rrrrr.
+.....k..k.
+...kkkkkkk

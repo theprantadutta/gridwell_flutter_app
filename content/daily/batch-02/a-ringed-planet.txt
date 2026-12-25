@@ -1,0 +1,10 @@
+name: Ringed Planet
+source: original
+---
+...iiii...
+..iiiiii..
+.iiiiiiii.
+o.iiiiii.o
+oo......oo
+.oooooooo.
+...iiii...

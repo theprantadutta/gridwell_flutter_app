@@ -1,0 +1,11 @@
+name: Submarine
+source: original
+---
+.....kkk..
+.....k....
+....oooo..
+....oooo..
+k.ooooooo.
+koo.oo.ooo
+kooooooooo
+k.ooooooo.

@@ -1,0 +1,13 @@
+name: Question Mark
+source: original
+---
+..iiiiii..
+.iiiiiiii.
+iii....iii
+ii......ii
+.......iii
+.....iiii.
+....iii...
+....ii....
+..........
+....ii....

@@ -1,0 +1,14 @@
+name: Sewing Machine
+source: original
+---
+.oo............
+.kkkkkkkkkkkk..
+kkkkkkkkkkkkkrr
+kkkkkkkkkkkkkrr
+.kkk......kkk..
+.kkk......kkk..
+..k.......kkk..
+..k.......kkk..
+rrrrrrrrr.kkk..
+kkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkk

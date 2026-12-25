@@ -1,0 +1,17 @@
+name: Washing Machine
+source: original
+---
+.kkkkkkkkkkkk.
+.k...kkkkkrrk.
+.kkkkkkkkkrrk.
+.kkkkkkkkkkkk.
+.kkkk....kkkk.
+.kkk......kkk.
+.kk.......ikk.
+.kk..iii.iikk.
+.kk.iiiiiiikk.
+.kkkiiiiiikkk.
+.kkkkiiiikkkk.
+.kkkkkkkkkkkk.
+.kkkkkkkkkkkk.
+.kk........kk.

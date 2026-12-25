@@ -1,0 +1,13 @@
+name: Toaster
+source: original
+---
+...oooo...
+..oooooo..
+..oooooo..
+..oooooo..
+iiiiiiiii.
+i.......i.
+iiiiiiiiik
+iiiiiiiiik
+iiiiiiiii.
+.kk...kk..

@@ -62,7 +62,10 @@ BakeResult bake(Directory contentDir, {int seed = defaultSeed}) {
   for (final c in collections) {
     campaign[c.id] = [for (final p in loaded.campaign[c.id]!) analyzePlate(p, logic)];
   }
-  final daily = [for (final p in loaded.daily) analyzePlate(p, logic)];
+  final dailyBatches = [
+    for (final batch in loaded.dailyBatches) [for (final p in batch) analyzePlate(p, logic)],
+  ];
+  final daily = dailyBatches.expand((x) => x).toList();
 
   for (final a in [...campaign.values.expand((x) => x), ...daily]) {
     if (!a.ok) errors.add('${a.plate.id}: ${a.verdict}');
@@ -105,8 +108,15 @@ BakeResult bake(Directory contentDir, {int seed = defaultSeed}) {
           '${dailyCap.toStringAsFixed(1)}');
     }
   }
-  final dailyOrder = [...goodDaily]..sort((a, b) => a.plate.id.compareTo(b.plate.id));
-  dailyOrder.shuffle(Random(seed ^ 0x5DA11));
+  // Each batch is shuffled on its own and appended, so adding a batch never
+  // moves a day that is already scheduled.
+  final dailyOrder = <PlateAnalysis>[];
+  for (var i = 0; i < dailyBatches.length; i++) {
+    final batch = dailyBatches[i].where((a) => a.ok).toList()
+      ..sort((a, b) => a.plate.id.compareTo(b.plate.id))
+      ..shuffle(Random((seed ^ 0x5DA11) + i));
+    dailyOrder.addAll(batch);
+  }
 
   final report = _report(collections, campaign, ordered, daily, dailyOrder, dailyCap, errors, seed, setVersion);
   final csv = _csv(collections, ordered, dailyOrder);

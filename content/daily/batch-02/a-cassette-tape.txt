@@ -1,0 +1,11 @@
+name: Cassette Tape
+source: original
+---
+iiiiiiiiii
+iooooooooi
+iooooooooi
+iiiiiiiiii
+i..iiii..i
+i..i..i..i
+iiiiiiiiii
+i.iiiiii.i

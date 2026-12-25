@@ -1,0 +1,16 @@
+name: Cow
+source: original
+---
+.o...........o.
+.oo.ssskkkk.oo.
+..osssskkkkko..
+rkkssssskkkkkkr
+.kks.sskkk.kkk.
+..kksskkkkkkk..
+...kkkkkkkkk...
+...kkkkkkkkk...
+..rrrrrrrrrrr..
+..rr.rrrrr.rr..
+..rrrrrrrrrrr..
+...rrr...rrr...
+....rrrrrrr....

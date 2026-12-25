@@ -1,0 +1,13 @@
+name: T-Rex
+source: original
+---
+.....sssss
+.....s.sss
+.....sssss
+s....sss..
+s...sssss.
+ss.ssss.s.
+sssssss...
+.ssssss...
+..ss.s....
+..s..ss...

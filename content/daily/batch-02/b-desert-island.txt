@@ -1,0 +1,18 @@
+name: Desert Island
+source: original
+---
+.....ss...sss..
+...sssss.sssss.
+..sssssssssssss
+.sss.sssss..sss
+.ss.sssrsss..ss
+....ss.kk.ss..s
+...sss.kk.sss..
+.......kk......
+.......kk......
+.......kk......
+......kkkk.....
+....oooooooo...
+..oooooooooooo.
+iiiiiiiiiiiiiii
+iiiiiiiiiiiiiii

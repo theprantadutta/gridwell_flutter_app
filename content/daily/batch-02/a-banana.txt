@@ -1,0 +1,13 @@
+name: Banana
+source: original
+---
+.......kk.
+.......oo.
+......ooo.
+......oooo
+.....ooooo
+.....oooo.
+...oooooo.
+kooooooo..
+koooooo...
+..oooo....

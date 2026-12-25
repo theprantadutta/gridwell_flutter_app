@@ -1,0 +1,13 @@
+name: Diamond Ring
+source: original
+---
+...iiii...
+..ikkiii..
+...iiii...
+....ii....
+..oooooo..
+.oo....oo.
+.o......o.
+.o......o.
+.oo....oo.
+..oooooo..

@@ -1,0 +1,13 @@
+name: Dice
+source: original
+---
+rrrrrrrrrr
+r..rrrr..r
+r..rrrr..r
+rrrrrrrrrr
+rrrr..rrrr
+rrrr..rrrr
+rrrrrrrrrr
+r..rrrr..r
+r..rrrr..r
+rrrrrrrrrr

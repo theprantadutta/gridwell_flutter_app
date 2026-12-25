@@ -1,0 +1,11 @@
+name: Envelope
+source: original
+---
+iiiiiiiiii
+i.iiiiii.i
+ii.iiii.ii
+iii.ii.iii
+iiii..iiii
+iiiirriiii
+iiiirriiii
+iiiiiiiiii

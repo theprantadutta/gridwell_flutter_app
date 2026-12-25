@@ -181,7 +181,11 @@ PlateAnalysis analyzePlate(Plate plate, LogicSolver logic) {
 }
 
 /// Loads every plate under `content/campaign/<collection>/` and content/daily/.
-({Map<String, List<Plate>> campaign, List<Plate> daily}) loadAllPlates(
+///
+/// Daily plates come in batches, in serving order: the files directly in
+/// `daily/` are batch 1, then each `daily/batch-NN/` folder in name order.
+/// A shipped batch is frozen, so new dailies always go in a new folder.
+({Map<String, List<Plate>> campaign, List<List<Plate>> dailyBatches}) loadAllPlates(
   Directory contentDir,
   List<String> collectionIds,
 ) {
@@ -196,11 +200,23 @@ PlateAnalysis analyzePlate(Plate plate, LogicSolver logic) {
     return [for (final f in files) parsePlate(f, group: group)];
   }
 
+  final dailyDir = Directory('${contentDir.path}/daily');
+  final batchDirs = dailyDir.existsSync()
+      ? (dailyDir
+          .listSync()
+          .whereType<Directory>()
+          .where((d) => d.uri.pathSegments.lastWhere((s) => s.isNotEmpty).startsWith('batch-'))
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path)))
+      : <Directory>[];
+
   return (
     campaign: {
       for (final id in collectionIds)
         id: load(Directory('${contentDir.path}/campaign/$id'), id),
     },
-    daily: load(Directory('${contentDir.path}/daily'), 'daily'),
+    dailyBatches: [
+      for (final dir in [dailyDir, ...batchDirs]) load(dir, 'daily'),
+    ],
   );
 }

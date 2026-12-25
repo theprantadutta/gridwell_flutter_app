@@ -1,0 +1,16 @@
+name: Bathtub
+source: original
+---
+..kkk..........
+..k.k..........
+..k.kk.........
+..k....ii..ii..
+..k...iiiiiiii.
+..k..iiiiiiiiii
+kkkkkkkkkkkkkkk
+.kkkkkkkkkkkkk.
+.kkkkkkkkkkkkk.
+.kkkkkkkkkkkkk.
+..kkkkkkkkkkk..
+...oo.....oo...
+...oo.....oo...

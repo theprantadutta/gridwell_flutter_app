@@ -1,0 +1,13 @@
+name: Backpack
+source: original
+---
+...kkkk...
+...k..k...
+..rrrrrr..
+.rrrrrrrr.
+.rrrrrrrr.
+rr......rr
+rr.oooo.rr
+rr.oooo.rr
+rrrrrrrrrr
+rrrrrrrrrr

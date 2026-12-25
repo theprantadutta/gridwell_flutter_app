@@ -1,0 +1,13 @@
+name: Traffic Cone
+source: original
+---
+....rr....
+....rr....
+...rrrr...
+...kkkk...
+..kkkkkk..
+..rrrrrr..
+..rrrrrr..
+.kkkkkkkk.
+.rrrrrrrr.
+rrrrrrrrrr

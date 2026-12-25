@@ -1,0 +1,13 @@
+name: Candy Cane
+source: original
+---
+...rrkk...
+..rrkkrr..
+.kk...rrk.
+.kk....kk.
+.......rr.
+.......kk.
+.......rr.
+.......kk.
+.......rr.
+.......kk.

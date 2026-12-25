@@ -1,0 +1,12 @@
+name: Dachshund
+source: original
+---
+..........ooo..
+.o.......ss.ooo
+o........ssoook
+o.......ossooo.
+ooooooooorrr...
+.ooooooooooo...
+.ooooooooooo...
+.oo.oo..oo.oo..
+.oo......oo.oo.

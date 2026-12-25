@@ -1,0 +1,13 @@
+name: Television
+source: original
+---
+kk......kk
+.kkk..kkk.
+...kkkk...
+kkkkkkkkkk
+kiiiiiikok
+kii....kkk
+ki.....kok
+k......kkk
+kkkkkkkkkk
+.kk....kk.

@@ -1,0 +1,16 @@
+name: Fire Truck
+source: original
+---
+kkkkkkkkkkkk...
+k.k.k.k.k.kk...
+kkkkkkkkkkkk...
+.........rrrrr.
+rrrrrrrrrrr..rr
+rrrrrrrrrrr...r
+r...rrrrrrrrrrr
+rooorrrrrrrrrro
+rrrrrrrrrrrrrrr
+kkkkkkkkkkkkkkk
+..kkk.....kkk..
+..k.k.....k.k..
+..kkk.....kkk..

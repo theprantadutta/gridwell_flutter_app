@@ -1,0 +1,13 @@
+name: Cookie
+source: original
+---
+...oooo...
+.ooo.oooo.
+.oooooooo.
+oo.oooo.oo
+oooooooooo
+oooo.ooooo
+oooooooo.o
+.o.oooooo.
+.ooooo.oo.
+...oooo...

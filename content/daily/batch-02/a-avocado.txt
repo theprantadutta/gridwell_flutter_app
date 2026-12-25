@@ -1,0 +1,13 @@
+name: Avocado
+source: original
+---
+....ss....
+...soos...
+...soos...
+..soooos..
+..sokkos..
+.sokkkkos.
+.sokkkkos.
+.sookkoos.
+..soooos..
+...ssss...

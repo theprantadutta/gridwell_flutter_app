@@ -1,0 +1,13 @@
+name: Calculator
+source: original
+---
+kkkkkkkkkk
+k........k
+k.....oo.k
+kkkkkkkkkk
+k..k..k..k
+kkkkkkkkkk
+k..k..k..k
+kkkkkkkkkk
+k..k..krrk
+kkkkkkkkkk

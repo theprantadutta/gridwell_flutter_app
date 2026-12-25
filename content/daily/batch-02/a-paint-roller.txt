@@ -1,0 +1,13 @@
+name: Paint Roller
+source: original
+---
+.iiiiiiii.
+iiiiiiiiik
+iiiiiiiiik
+.iiiiiiiik
+.........k
+....kkkkkk
+....k.....
+...rrr....
+...rrr....
+...rrr....

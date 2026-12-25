@@ -1,0 +1,11 @@
+name: Treasure Chest
+source: original
+---
+.ssssssss.
+ssssssssss
+s........s
+s.o.oo.o.s
+oooooooooo
+ssssoossss
+ssss..ssss
+ssssssssss

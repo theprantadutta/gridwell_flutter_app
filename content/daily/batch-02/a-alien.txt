@@ -1,0 +1,13 @@
+name: Alien
+source: original
+---
+..oooooo..
+.oooooooo.
+oooooooooo
+o..oooo..o
+o...oo...o
+oo..oo..oo
+.oooooooo.
+..oo..oo..
+...oooo...
+....oo....

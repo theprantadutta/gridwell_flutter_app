@@ -1,0 +1,13 @@
+name: Traffic Light
+source: original
+---
+..kkkkkk..
+.kkkrrkkk.
+..kkrrkk..
+..kkkkkk..
+.kkkookkk.
+..kkookk..
+..kkkkkk..
+.kkksskkk.
+..kksskk..
+..kkkkkk..

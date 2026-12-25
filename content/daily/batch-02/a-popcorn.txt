@@ -1,0 +1,13 @@
+name: Popcorn
+source: original
+---
+...kk.kk..
+.kkkokkkk.
+kkokkkkokk
+kkkkkokkkk
+.rr.rr.rr.
+.rr.rr.rr.
+.rr.rr.rr.
+..r.rr.r..
+..r.rr.r..
+..rrrrrr..

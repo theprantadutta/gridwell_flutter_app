@@ -1,0 +1,15 @@
+name: Excavator
+source: original
+---
+....ooo........
+...ooooo.......
+..ooo.ooo......
+.ooo...oookkkk.
+.oo....oook..k.
+.oo.....ook..k.
+kkkk....ooooooo
+kkkk....ooooooo
+kkk.....ooooooo
+.......kkkkkkkk
+.......k.k.k.kk
+sssssssssssssss

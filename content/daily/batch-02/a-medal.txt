@@ -1,0 +1,13 @@
+name: Medal
+source: original
+---
+iir....rii
+iirr..rrii
+.iirrrrii.
+..iirrii..
+..oooooo..
+.ooorrooo.
+.oorrrroo.
+.ooorrooo.
+..oooooo..
+...oooo...

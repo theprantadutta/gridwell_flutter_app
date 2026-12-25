@@ -1,0 +1,14 @@
+name: Scooter
+source: original
+---
+..........kkk..
+...........rr..
+...........rr..
+.kkkkkk....rr..
+.rrrrrr....rrr.
+rrrrrrrr...rrr.
+rrrrrrrrrrrrrr.
+rrrrrrrrrrrrkkk
+.kkk.rrrrr.kkkk
+.k.k.......k.kk
+.kkk.......kkk.

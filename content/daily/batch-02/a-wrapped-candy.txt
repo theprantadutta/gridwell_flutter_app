@@ -1,0 +1,10 @@
+name: Wrapped Candy
+source: original
+---
+o..rrrr..o
+oorrkkrroo
+oorkkrrroo
+oorkrrkroo
+oorrrkkroo
+oorrkkrroo
+o..rrrr..o

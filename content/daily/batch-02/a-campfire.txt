@@ -1,0 +1,13 @@
+name: Campfire
+source: original
+---
+.....r....
+....rr....
+.r..rrr...
+.rr.rrrr..
+.rrrroorr.
+.rrooooor.
+..rookoor.
+...oooo...
+ss.ssss.ss
+.ssssssss.

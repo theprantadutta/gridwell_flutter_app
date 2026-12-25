@@ -1,0 +1,10 @@
+name: Trumpet
+source: original
+---
+.............oo
+....k.k.k...ooo
+o...k.k.k.ooooo
+ooooooooooooooo
+o..oo.o.oo.oooo
+...oo.o.oo..ooo
+....oooooo...oo

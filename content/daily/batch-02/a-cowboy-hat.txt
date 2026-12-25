@@ -1,0 +1,9 @@
+name: Cowboy Hat
+source: original
+---
+...ss.ss..
+..sssssss.
+..sssssss.
+..rrrrrrr.
+s.sssssss.
+ssssssssss

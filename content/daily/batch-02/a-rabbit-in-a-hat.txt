@@ -1,0 +1,13 @@
+name: Rabbit in a Hat
+source: original
+---
+..kk..kk..
+..kr..rk..
+..kr..rk..
+..kkkkkk..
+..k.kk.k..
+..kkrrkk..
+iiiiiiiiii
+.iiiiiiii.
+.oooooooo.
+.iiiiiiii.
