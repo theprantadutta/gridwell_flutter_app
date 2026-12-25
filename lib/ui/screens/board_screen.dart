@@ -558,7 +558,11 @@ class _Controls extends ConsumerWidget {
           SlabButton(
             label: 'Hint',
             onPressed: onHint,
-            trailing: hintsLeft == null ? null : CountBadge(hintsLeft > 0 ? '$hintsLeft' : '▶'),
+            trailing: switch (hintsLeft) {
+              null => null,
+              > 0 => CountBadge('$hintsLeft'),
+              _ => const CountBadge.play(),
+            },
           ),
         ]),
         const SizedBox(height: tallyDivider),

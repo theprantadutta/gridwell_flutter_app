@@ -443,10 +443,11 @@ class SlabRow extends StatelessWidget {
 
 /// One cell of a [SlabRow]: centered `body` label on `--surface`.
 class SlabButton extends StatelessWidget {
-  const SlabButton({super.key, required this.label, required this.onPressed, this.trailing, this.enabled = true, this.color, this.textColor});
+  const SlabButton({super.key, required this.label, required this.onPressed, this.leading, this.trailing, this.enabled = true, this.color, this.textColor});
 
   final String label;
   final VoidCallback? onPressed;
+  final Widget? leading;
   final Widget? trailing;
   final bool enabled;
   final Color? color;
@@ -462,6 +463,7 @@ class SlabButton extends StatelessWidget {
       semanticLabel: label,
       child: Center(
         child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (leading != null) ...[leading!, const SizedBox(width: 10)],
           Flexible(
             child: Text(label,
                 maxLines: 1,
@@ -477,9 +479,12 @@ class SlabButton extends StatelessWidget {
 
 /// Count badge: `chip` weight on `--track`, 10 pt radius.
 class CountBadge extends StatelessWidget {
-  const CountBadge(this.text, {super.key});
+  const CountBadge(String this.text, {super.key});
 
-  final String text;
+  /// The play symbol in place of a count: the next one costs a video.
+  const CountBadge.play({super.key}) : text = null;
+
+  final String? text;
 
   @override
   Widget build(BuildContext context) {
@@ -487,9 +492,39 @@ class CountBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(color: p.track, borderRadius: BorderRadius.circular(10)),
-      child: Text(text, style: TallyType.chip(p.ink)),
+      child: text == null ? PlayGlyph(color: p.ink, size: 10) : Text(text!, style: TallyType.chip(p.ink)),
     );
   }
+}
+
+/// The play triangle, drawn. As a character (U+25B6) iOS shows a blue emoji,
+/// even with the text variation selector.
+class PlayGlyph extends StatelessWidget {
+  const PlayGlyph({super.key, required this.color, this.size = 12});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size(size * 0.87, size), painter: _PlayPainter(color));
+}
+
+class _PlayPainter extends CustomPainter {
+  const _PlayPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..lineTo(size.width, size.height / 2)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_PlayPainter old) => old.color != color;
 }
 
 /// Progress ticks: one square per item, 2 pt gaps. Done ticks are [doneColor]
