@@ -1,0 +1,1 @@
+Solve number clues to reveal a pixel picture. Pure logic, no guessing, offline.

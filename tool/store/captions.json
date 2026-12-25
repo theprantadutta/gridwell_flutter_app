@@ -1,0 +1,68 @@
+{
+ "en-US": {
+  "feature": ["Solve the\nnumbers.\nReveal the\npicture.", "Nonogram puzzles. No guessing."],
+  "01-reveal": ["Solve the numbers.\nReveal the picture.", "The clues tell you which squares to fill."],
+  "02-learn": ["New to nonograms?\nLearn as you play.", "Your first puzzle shows you how, one line at a time."],
+  "03-logic": ["Pure logic.\nNever a guess.", "Stuck? A hint shows the next square, and why."],
+  "04-gallery": ["150 pictures\nto uncover.", "Animals, flowers, boats and lamps. All open from the start."],
+  "05-daily": ["A new puzzle\nevery day.", "Keep your streak and race the daily leaderboard."],
+  "06-solve": ["That click when\nit all fits.", "Every solve ends with a picture in full color."],
+  "07-offline": ["No wifi?\nNo problem.", "The whole game works offline, with no banner ads."],
+  "08-themes": ["Make it\nyours.", "Light, dark, and themes to change the whole look."]
+ },
+ "pt-BR": {
+  "feature": ["Resolva os\nnúmeros.\nRevele a\nimagem.", "Nonogramas. Sem adivinhar."],
+  "01-reveal": ["Resolva os números.\nRevele a imagem.", "As dicas dizem quais quadrados preencher."],
+  "02-learn": ["Nunca jogou?\nAprenda jogando.", "O primeiro desafio ensina você, uma linha por vez."],
+  "03-logic": ["Lógica pura.\nSem adivinhar.", "Travou? A dica mostra o próximo quadrado e o motivo."],
+  "04-gallery": ["150 imagens\npara descobrir.", "Animais, flores, barcos e luminárias. Tudo liberado desde o início."],
+  "05-daily": ["Um desafio novo\ntodo dia.", "Mantenha sua sequência e dispute o ranking do dia."],
+  "06-solve": ["Quando tudo\nse encaixa.", "Cada desafio termina com uma imagem colorida."],
+  "07-offline": ["Sem wifi?\nSem problema.", "O jogo inteiro funciona offline, sem banners."],
+  "08-themes": ["Deixe com\na sua cara.", "Claro, escuro e temas que mudam todo o visual."]
+ },
+ "es-419": {
+  "feature": ["Resuelve los\nnúmeros.\nRevela la\nimagen.", "Nonogramas. Sin adivinar."],
+  "01-reveal": ["Resuelve los números.\nRevela la imagen.", "Las pistas dicen qué casillas rellenar."],
+  "02-learn": ["¿Nunca jugaste?\nAprende jugando.", "El primer puzzle te enseña, línea por línea."],
+  "03-logic": ["Pura lógica.\nSin adivinar.", "¿Te atoraste? La pista muestra la siguiente casilla y por qué."],
+  "04-gallery": ["150 imágenes\npor descubrir.", "Animales, flores, barcos y lámparas. Todo abierto desde el inicio."],
+  "05-daily": ["Un puzzle nuevo\ncada día.", "Mantén tu racha y compite en la tabla del día."],
+  "06-solve": ["Cuando todo\nencaja.", "Cada puzzle termina con una imagen a todo color."],
+  "07-offline": ["¿Sin wifi?\nSin problema.", "Todo el juego funciona sin conexión y sin banners."],
+  "08-themes": ["Hazlo\ntuyo.", "Claro, oscuro y temas que cambian todo el aspecto."]
+ },
+ "de-DE": {
+  "feature": ["Zahlen lösen.\nBild\nenthüllen.", "Nonogramme. Ganz ohne Raten."],
+  "01-reveal": ["Zahlen lösen.\nBild enthüllen.", "Die Zahlen verraten, welche Kästchen gefüllt sind."],
+  "02-learn": ["Neu dabei?\nLerne beim Spielen.", "Das erste Rätsel zeigt dir alles, Zeile für Zeile."],
+  "03-logic": ["Reine Logik.\nNie raten.", "Ein Tipp zeigt das nächste Kästchen und warum."],
+  "04-gallery": ["150 Bilder\nzum Entdecken.", "Tiere, Blumen, Boote und Lampen. Alles von Anfang an offen."],
+  "05-daily": ["Jeden Tag ein\nneues Rätsel.", "Halte deine Serie und miss dich in der Tagesrangliste."],
+  "06-solve": ["Wenn alles\nzusammenpasst.", "Jedes gelöste Rätsel wird ein farbiges Bild."],
+  "07-offline": ["Kein WLAN?\nKein Problem.", "Das ganze Spiel läuft offline, ohne Werbebanner."],
+  "08-themes": ["Ganz nach\ndeinem Stil.", "Hell, dunkel und Designs für einen neuen Look."]
+ },
+ "fr-FR": {
+  "feature": ["Résolvez les\nchiffres.\nRévélez\nl'image.", "Nonogrammes. Sans deviner."],
+  "01-reveal": ["Résolvez les chiffres.\nRévélez l'image.", "Les indices disent quelles cases remplir."],
+  "02-learn": ["Jamais joué ?\nApprenez en jouant.", "La première grille vous guide, ligne après ligne."],
+  "03-logic": ["Logique pure.\nJamais au hasard.", "Bloqué ? L'indice montre la case suivante et pourquoi."],
+  "04-gallery": ["150 images\nà découvrir.", "Animaux, fleurs, bateaux et lampes. Tout est ouvert dès le début."],
+  "05-daily": ["Une nouvelle grille\nchaque jour.", "Gardez votre série et visez le classement du jour."],
+  "06-solve": ["Quand tout\ns'emboîte.", "Chaque grille se termine par une image en couleurs."],
+  "07-offline": ["Pas de wifi ?\nPas de souci.", "Tout le jeu marche hors ligne, sans bannières."],
+  "08-themes": ["À votre\nstyle.", "Clair, sombre et des thèmes pour tout changer."]
+ },
+ "hi-IN": {
+  "feature": ["नंबर हल करें,\nतस्वीर देखें", "नॉनोग्राम पज़ल। बिना तुक्के के।"],
+  "01-reveal": ["नंबर हल करें,\nतस्वीर देखें", "नंबर बताते हैं कि कौन से खाने भरने हैं।"],
+  "02-learn": ["पहली बार?\nखेलते हुए सीखें", "पहला पज़ल एक-एक लाइन करके सिखाता है।"],
+  "03-logic": ["सिर्फ़ लॉजिक,\nकोई तुक्का नहीं", "अटक गए? हिंट अगला खाना और उसकी वजह बताता है।"],
+  "04-gallery": ["150 तस्वीरें\nखोजें", "जानवर, फूल, नाव और लैंप। सब शुरू से खुले हैं।"],
+  "05-daily": ["हर दिन\nनया पज़ल", "अपनी स्ट्रीक बनाए रखें और रोज़ की रैंकिंग में आएँ।"],
+  "06-solve": ["जब सब कुछ\nफ़िट हो जाए", "हर पज़ल के अंत में एक रंगीन तस्वीर।"],
+  "07-offline": ["वाई-फ़ाई नहीं?\nकोई बात नहीं", "पूरा गेम ऑफ़लाइन चलता है, बिना बैनर विज्ञापन के।"],
+  "08-themes": ["अपने अंदाज़ में\nखेलें", "लाइट, डार्क और पूरा लुक बदलने वाली थीम।"]
+ }
+}

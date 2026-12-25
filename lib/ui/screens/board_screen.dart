@@ -231,7 +231,7 @@ class _BoardPageState extends ConsumerState<_BoardPage> with WidgetsBindingObser
           ? const _CoachStrip(
               kicker: 'Two more things',
               title: 'Mark and Hint',
-              body: 'MARK puts a dash on squares you know are empty. HINT finds the next square and shows why.',
+              body: 'MARK puts a dash on an empty square. HINT shows the next step, and why.',
             )
           : bigTimer
           ? _BigClock(
@@ -346,7 +346,8 @@ class _CoachStrip extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(tallyMargin, 14, 0, 6),
       child: LayoutBuilder(
-        builder: (context, box) => FittedBox(
+        builder: (context, box) => SizedBox.expand(
+          child: FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.topLeft,
           child: SizedBox(
@@ -382,6 +383,7 @@ class _CoachStrip extends StatelessWidget {
                 ),
               ),
             ]),
+          ),
           ),
         ),
       ),

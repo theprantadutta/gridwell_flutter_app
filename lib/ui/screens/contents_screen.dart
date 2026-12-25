@@ -52,18 +52,15 @@ class ContentsScreen extends ConsumerWidget {
     final play = bookmark ?? suggestedPuzzle(set, progress);
     final dailyOpen = today != null && !(todayResult?.solved ?? false);
 
-    // The collection you're in: the bookmark's, else the first unfinished.
-    final featured = bookmark?.collectionId ??
+    // The collection you're in: that of the puzzle to play, else the first
+    // unfinished.
+    final featured = play?.collectionId ??
         set.collections
             .firstWhere((c) => set.inCollection(c.id).any((x) => !isSolved(x)), orElse: () => set.collections.first)
             .id;
     final featuredInfo = set.collections.firstWhere((c) => c.id == featured);
     final featuredPlates = set.inCollection(featured);
-    final current = bookmark?.collectionId == featured
-        ? bookmark
-        : play?.collectionId == featured
-        ? play
-        : featuredPlates.where((x) => !isSolved(x)).firstOrNull;
+    final current = play;
 
     String nameOf(PuzzleRecord x) => set.collections.firstWhere((c) => c.id == x.collectionId).name;
 

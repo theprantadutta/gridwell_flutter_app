@@ -50,15 +50,22 @@ violation fixtures in `test/layering/fixtures/` prove that the check catches eac
 - **Undo**: unlimited, always free. One drag = one undo step.
 - **Timer**: visible by default, can be hidden, always recorded. Best time stored per puzzle; completion
   screen also celebrates a new best for that size.
+- **First run**: no tutorial pages. The splash opens the first puzzle (Coastline "Sun", 5x5) with Home beneath it.
+  A coach strip under the board (`lib/state/coach.dart`) rings the next squares and says why; it reads the board
+  after each move, never blocks input, and ends with the solve or "Skip tips". Puzzles 2 to 5 are the other
+  `starterPuzzleIds` (`lib/state/new_player.dart`), then the book. The old three pages live on in Settings >
+  How to play. No card or question appears after the very first solve.
+- **Bonus hints**: a first-time solve earns one at the 3rd solve, every 5th, and for the daily on its day
+  (`bonusHintsFor`). The completion page offers a rewarded video to double it: opt-in only.
 - **Progression**: all free collections and plates are open; the next unsolved plate is suggested.
   Premium-only collections are locked for free users.
 - **Daily**: rollover at local midnight. App caches upcoming dailies when online. Missed days are locked;
   one rewarded ad unlocks a day (free for premium); late solves never count for the leaderboard.
 - **Leaderboard names**: generated pen name, editable, profanity-filtered.
-- **Notifications**: permission asked after the first solve. The daily reminder is a local scheduled
-  notification at 19:00 local time, skipped if today's daily is solved. Server push is for re-engagement and announcements only.
+- **Notifications**: offered after the second solve. The daily reminder is local, at 19:00, skipped if today's
+  daily is solved; days 0, 1, 2, 4 and 6 ahead are scheduled, so an absent player gets a few notes and then silence. Server push is for re-engagement and announcements only.
 - **Monetization**: rewarded video (hints, reveal line, missed dailies); between puzzles an optional rewarded interstitial (bonus hint, skippable intro) or an interstitial, only after completion,
-  frequency-capped, never early, never on restart or resume; **no banners**. $1.99 one-time Remove Ads
+  frequency-capped, never on restart or resume, and **never for a new player** (`inAdFreeWindow`: under 15 solves or under 3 days since the first; both must pass); **no banners**. $1.99 one-time Remove Ads
   (interstitials only). Paid themes at $0.99 each or $2.99 for the All themes bundle (one-time).
   Premium subscription $2.99/mo and $14.99/yr with trials on both, unlocking everything, every theme included.
   Store products are created only after store approval (Play: `docs/PLAY_PRODUCTION.md`; App Store:
@@ -94,7 +101,7 @@ The kit's copy is British in places ("colour"); the app is always US English.
 
 ## Content pipeline (`tool/`)
 
-picture (text art in `content/plates/`) → clue derivation → line-solvability → uniqueness → difficulty → bake.
+picture (text art in `content/campaign/` and `content/daily/`) → clue derivation → line-solvability → uniqueness → difficulty → bake.
 - `--seed` is explicit (fixed default). `assets/puzzles/set.bin` is committed and must regenerate byte-for-byte (tested).
 - The asset carries `puzzleSetVersion`. Progress rows store the version they were earned against.
 - The curve report and validator gate every bake (line-solvable, unique, no duplicates, no early cliffs, breathers in window).
@@ -109,7 +116,7 @@ picture (text art in `content/plates/`) → clue derivation → line-solvability
 - Debug and profile builds use DEV, release builds use PROD. `--dart-define=API_ENV=prod` points a debug
   build at production without editing `.env`.
 - Accounts: everyone starts as an anonymous Firebase guest. Google and email/password sign-in are optional
-  (Settings > Account, plus a one-time offer on the completion screen after 3 book plates). **Never ask
+  (Settings > Account, plus a one-time offer on the completion screen after 6 book plates). **Never ask
   at first launch.** A guest who signs up is linked in place (same UID). Signing in to an existing account
   pulls cloud progress, merges it monotonically (`ProgressRepository.mergeRemote`) and uploads the
   device's solves. Sign-out keeps local progress. Apple sign-in: `docs/MAC_CHECKLIST.md` step 4a.
@@ -132,7 +139,7 @@ picture (text art in `content/plates/`) → clue derivation → line-solvability
   collect nothing. Fatal errors: `FlutterError.onError`, `PlatformDispatcher.onError` and isolate errors.
   Caught errors go through `CrashReports.instance` (services) or `crashReporterProvider` (state/UI).
   `lib/state/telemetry.dart` sets the pseudonymous uid, `account_kind` and `plan` on both and logs a
-  `screen_view` per route (also the `screen` and `puzzle_id` crash keys). Never send the email.
+  `screen_view` per route, pushed pages included (`visibleRoute` in `lib/ui/router.dart`; also the `screen` and `puzzle_id` crash keys). Never send the email.
 - Firebase client config (`google-services.json`, `GoogleService-Info.plist`, `firebase_options.dart`,
   `firebase.json`) is gitignored. Regenerate with `flutterfire configure`.
 - iOS builds and `GoogleService-Info.plist` live on the Mac. Mac-side checklist: `docs/MAC_CHECKLIST.md`

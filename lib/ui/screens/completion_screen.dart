@@ -580,7 +580,7 @@ class _BonusHintCardState extends ConsumerState<_BonusHintCard> {
           ),
           if (!_doubled)
             SlabRow(height: 50, children: [
-              SlabButton(label: '▶  Watch a video to double it', onPressed: _double, enabled: !_busy, color: p.track),
+              SlabButton(label: '▶\uFE0E  Watch a video to double it', onPressed: _double, enabled: !_busy, color: p.track),
             ]),
         ]),
       ),

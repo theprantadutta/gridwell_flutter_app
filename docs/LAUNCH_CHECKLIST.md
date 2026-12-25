@@ -53,7 +53,7 @@ build whose monetization IDs are still test values.
 
 ## 3. Daily start date, rebake, re-export
 
-The daily calendar is shared: the app bundles the 90-day pool with `daily_start_date`, and the API
+The daily calendar is shared: the app bundles the 150-day pool with `daily_start_date`, and the API
 schedules the same pool from the exported file's `start_date`, so offline and online players see the same
 daily. Set on 2026-11-03 to **`2026-11-04`**, the Play release day (rebaked and exported).
 
@@ -80,7 +80,7 @@ daily. Set on 2026-11-03 to **`2026-11-04`**, the Play release day (rebaked and 
   calendar from the placeholder date (any deploy with `DAILY_AUTO_SEED` on), clear the `daily_puzzles`
   table (and any `daily_completions`) before deploying the new seed. Check with
   `SELECT min(date), max(date), count(*) FROM daily_puzzles;` on the `gridwell` database.
-- [ ] **[CONFIRM]** what happens after day 90: the bundled pool runs out 90 days after the start date. Plan
+- [ ] **[CONFIRM]** what happens after day 150: the bundled pool runs out 150 days (2 April 2027) after the start date. Plan
   the next pool (and an app update that bundles it) well before then, or confirm the app's fallback.
 
 ## 4. Real ad and product IDs
