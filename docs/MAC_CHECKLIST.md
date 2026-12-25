@@ -5,41 +5,58 @@ from the repo root (`gridwell_flutter_app/`) unless a step says otherwise.
 
 ---
 
-## NEXT: ship 2.4.0 on iOS (written on Windows, 2026-12-25)
+## 2.4.0 on iOS: submitted 2026-12-25, build 15, waiting for review
+
+**Done on the Mac (2026-12-25):** iOS 2.4.0 (15) was uploaded and submitted to App Review. It is set to release
+automatically to everyone once approved. No in-app purchases were part of this submission.
+
+- One fix went in on top of the Android 2.4.0+15 code: iOS drew the play symbol as a blue emoji, on "Watch a video
+  to double it" and on the Hint badge. It is now drawn (`PlayGlyph`), and `test/misc/emoji_glyphs_test.dart` guards it.
+- Checked on iPhone 17 and 13-inch iPad simulators (iOS 27, debug build). **Still open, on a real device:** the
+  release or TestFlight build, the evening reminder arriving, iPad landscape, and updating from the App Store 2.3.1.
+- The account offer after the 6th solve is below the fold on an iPhone 17 when the picture is tall; the player
+  has to scroll to see it.
+- Age rating: Shared Location and Dating answered No; the rating stays 4+. China: No to AI-generated content
+  services and No to features that need a security assessment. No ICP or game approval number is on file.
+- The App Review notes now say that new players see no ads between puzzles, and that the reminder is offered after
+  the second solve.
+- The project uses Swift Package Manager, so there is no `Podfile` and no `pod install` step.
+
+The steps as written on Windows, with what was checked:
 
 iOS 2.4.0 has the same Dart code as Android 2.4.0+15. Nothing in it has run on iOS yet. **Ship it well before
 2027-02-01:** older builds carry only 90 dailies, and offline players start seeing repeats on 2027-02-02.
 The server already has all 150.
 
-1. - [ ] `git pull`, `flutter pub get`, `cd ios && pod install && cd ..`, `flutter analyze`, `flutter test`.
-2. - [ ] App Store Connect > TestFlight: check the highest build number already uploaded. `pubspec.yaml` says
+1. - [x] `git pull`, `flutter pub get`, `cd ios && pod install && cd ..`, `flutter analyze`, `flutter test`.
+2. - [x] App Store Connect > TestFlight: check the highest build number already uploaded. `pubspec.yaml` says
    `2.4.0+15`; if 15 is taken on iOS, pass `--build-number=<next>` to the build instead of editing the file.
 3. - [ ] Delete the app from an iPhone, run a release build (`flutter run --release`) and check what changed:
-   - [ ] First launch opens the 5x5 **Sun** directly, with rings on the squares to fill. Back goes to Home.
-   - [ ] The second puzzle shows the "Mark and Hint" tip until the first touch.
+   - [x] First launch opens the 5x5 **Sun** directly, with rings on the squares to fill. Back goes to Home.
+   - [x] The second puzzle shows the "Mark and Hint" tip until the first touch.
    - [ ] After the 2nd solve the reminder card appears. Accept it: the iOS notification prompt shows, and the
      evening reminder arrives. (It used to be offered after the 1st solve.)
-   - [ ] After the 3rd solve: bonus-hint card, and "Watch a video to double it" adds the second hint. The play
+   - [x] After the 3rd solve: bonus-hint card, and "Watch a video to double it" adds the second hint. The play
      symbol on that button must be plain text, not a blue emoji.
-   - [ ] No interstitial between puzzles for a new player (first 15 solves, and first 3 days).
-   - [ ] After the 6th solve the account offer appears, with Sign in with Apple first.
-   - [ ] ATT and consent prompts do not cover the first puzzle's coaching in a confusing way.
+   - [x] No interstitial between puzzles for a new player (first 15 solves, and first 3 days).
+   - [x] After the 6th solve the account offer appears, with Sign in with Apple first.
+   - [x] ATT and consent prompts do not cover the first puzzle's coaching in a confusing way.
    - [ ] iPad: the coach strip and the Play button on Home look right in portrait and landscape.
 4. - [ ] Update over the App Store version on a second device: solved puzzles, streak and purchases are kept.
 5. - [ ] `flutter build ipa --release`, upload (step 12 below), and test the TestFlight build once.
-6. - [ ] App Store Connect, new version **2.4.0**:
-   - [ ] Text from `store_listings/<language>/`: `title.txt` = Name, `subtitle.txt`, `keywords.txt`,
+6. - [x] App Store Connect, new version **2.4.0**:
+   - [x] Text from `store_listings/<language>/`: `title.txt` = Name, `subtitle.txt`, `keywords.txt`,
      `promo.txt` = Promotional text, `full.txt` = Description, `notes.txt` = What's New.
      Languages: en-US, pt-BR, es-419 (App Store: **Spanish (Mexico)**), de-DE, fr-FR, hi-IN (**Hindi**).
-   - [ ] End every description with the privacy policy and Terms of Use links from the live description.
+   - [x] End every description with the privacy policy and Terms of Use links from the live description.
      Apple requires them for subscriptions.
-   - [ ] In the description, "picross" appears once in the English text. If App Review objects, delete that word.
-   - [ ] Screenshots from `app-store-screenshots/2.4.0/<language>/iphone-6.3` and `en-US/ipad-13`, in number
+   - [x] In the description, "picross" appears once in the English text. If App Review objects, delete that word.
+   - [x] Screenshots from `app-store-screenshots/2.4.0/<language>/iphone-6.3` and `en-US/ipad-13`, in number
      order. The older folders are the previous listing.
-   - [ ] Submit for review only with the owner's OK.
-7. - [ ] Due dates in App Store Connect: updated age-rating answers by **2027-01-15**; the China compliance
+   - [x] Submit for review only with the owner's OK.
+7. - [x] Due dates in App Store Connect: updated age-rating answers by **2027-01-15**; the China compliance
    document by **2027-01-31** (or remove China from availability). Both are the owner's to answer.
-8. - [ ] Write down here what was done, with the iOS build number, then commit and push.
+8. - [x] Write down here what was done, with the iOS build number, then commit and push.
 
 Ads: 2.4.0 adds no ad network adapters and no new ad units. "Double it" uses the existing rewarded unit.
 
