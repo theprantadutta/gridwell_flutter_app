@@ -47,6 +47,7 @@ python tool/store/make_store_graphics.py <dir> store_graphics
 It writes `store_graphics/<language>/` (gitignored): eight screenshots per device size and the Play feature graphic, plus
 two icons in `icon-tests/` for a Play store listing experiment against the current icon. Captions are in
 `tool/store/captions.json`. Translated sets cover phones; tablets fall back to English.
+The App Store sets are committed in `app-store-screenshots/2.4.0/` so the Mac has them.
 
 Order: reveal, learn as you play, logic, gallery, daily, full color, offline, themes. The first three show in search
 results, so they carry the pitch: what it is, that it is easy to start, and that it is never a guess.

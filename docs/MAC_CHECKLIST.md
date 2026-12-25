@@ -3,6 +3,48 @@
 Everything iOS-specific that has to be done on the Mac. Work top to bottom; tick each box. Commands run
 from the repo root (`gridwell_flutter_app/`) unless a step says otherwise.
 
+---
+
+## NEXT: ship 2.4.0 on iOS (written on Windows, 2026-12-25)
+
+iOS 2.4.0 has the same Dart code as Android 2.4.0+15. Nothing in it has run on iOS yet. **Ship it well before
+2027-02-01:** older builds carry only 90 dailies, and offline players start seeing repeats on 2027-02-02.
+The server already has all 150.
+
+1. - [ ] `git pull`, `flutter pub get`, `cd ios && pod install && cd ..`, `flutter analyze`, `flutter test`.
+2. - [ ] App Store Connect > TestFlight: check the highest build number already uploaded. `pubspec.yaml` says
+   `2.4.0+15`; if 15 is taken on iOS, pass `--build-number=<next>` to the build instead of editing the file.
+3. - [ ] Delete the app from an iPhone, run a release build (`flutter run --release`) and check what changed:
+   - [ ] First launch opens the 5x5 **Sun** directly, with rings on the squares to fill. Back goes to Home.
+   - [ ] The second puzzle shows the "Mark and Hint" tip until the first touch.
+   - [ ] After the 2nd solve the reminder card appears. Accept it: the iOS notification prompt shows, and the
+     evening reminder arrives. (It used to be offered after the 1st solve.)
+   - [ ] After the 3rd solve: bonus-hint card, and "Watch a video to double it" adds the second hint. The play
+     symbol on that button must be plain text, not a blue emoji.
+   - [ ] No interstitial between puzzles for a new player (first 15 solves, and first 3 days).
+   - [ ] After the 6th solve the account offer appears, with Sign in with Apple first.
+   - [ ] ATT and consent prompts do not cover the first puzzle's coaching in a confusing way.
+   - [ ] iPad: the coach strip and the Play button on Home look right in portrait and landscape.
+4. - [ ] Update over the App Store version on a second device: solved puzzles, streak and purchases are kept.
+5. - [ ] `flutter build ipa --release`, upload (step 12 below), and test the TestFlight build once.
+6. - [ ] App Store Connect, new version **2.4.0**:
+   - [ ] Text from `store_listings/<language>/`: `title.txt` = Name, `subtitle.txt`, `keywords.txt`,
+     `promo.txt` = Promotional text, `full.txt` = Description, `notes.txt` = What's New.
+     Languages: en-US, pt-BR, es-419 (App Store: **Spanish (Mexico)**), de-DE, fr-FR, hi-IN (**Hindi**).
+   - [ ] End every description with the privacy policy and Terms of Use links from the live description.
+     Apple requires them for subscriptions.
+   - [ ] In the description, "picross" appears once in the English text. If App Review objects, delete that word.
+   - [ ] Screenshots from `app-store-screenshots/2.4.0/<language>/iphone-6.3` and `en-US/ipad-13`, in number
+     order. The older folders are the previous listing.
+   - [ ] Submit for review only with the owner's OK.
+7. - [ ] Due dates in App Store Connect: updated age-rating answers by **2027-01-15**; the China compliance
+   document by **2027-01-31** (or remove China from availability). Both are the owner's to answer.
+8. - [ ] Write down here what was done, with the iOS build number, then commit and push.
+
+Ads: 2.4.0 adds no ad network adapters and no new ad units. "Double it" uses the existing rewarded unit.
+
+---
+
 What the repo already has (checked on Windows, 2026-11-03):
 - Bundle ID `com.pranta.gridwell` (Runner target, Debug/Release/Profile).
 - `IPHONEOS_DEPLOYMENT_TARGET = 15.0` in `ios/Runner.xcodeproj/project.pbxproj`.
